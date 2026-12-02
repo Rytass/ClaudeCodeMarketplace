@@ -304,6 +304,24 @@ Examples:
 - `--mzn-color-text-neutral-solid`
 - `--mzn-color-border-brand`
 
+### 常見但不存在的 token（反向對照）
+
+1.x 沒有下列名稱。`var(--不存在的 token)` 沒有 fallback 時整個宣告失效：`border` 變成沒有邊框（寬度 0）、`background` 變透明、`color` 回到繼承值，且**沒有任何警告**。寫 SCSS 前對照本表，或用瀏覽器檢查計算後樣式確認 token 有值。
+
+| 不存在（常見誤寫）                                          | 改用（依用途選）                                                            |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `--mzn-color-border`、`--mzn-color-border-default`          | `--mzn-color-border-neutral`（一般邊框）、`--mzn-color-border-neutral-light`（較淡）、`--mzn-color-border-neutral-faint`（最淡） |
+| `--mzn-color-border-subtle`                                 | `--mzn-color-border-neutral-light`（`*-subtle` 只有 `error-subtle`、`warning-subtle`） |
+| `--mzn-color-surface`（單獨）、`--mzn-color-bg`、`--mzn-color-background` | `--mzn-color-background-base`（頁面／卡片底色）；`surface` 只有 `-solid`／`-strong`／`-subtle`／`-ghost` 四個後綴 |
+| `--mzn-color-surface-muted`、`--mzn-color-background-muted` | `--mzn-color-background-neutral-faint`／`-ghost`／`-subtle`                  |
+| `--mzn-color-text-primary`                                  | `--mzn-color-text-neutral-solid`（內文，與 Table 同色）                     |
+| `--mzn-color-text-secondary`                                | `--mzn-color-text-neutral`（次要文字）                                      |
+| `--mzn-color-text-muted`、`-tertiary`、`-disabled`          | `--mzn-color-text-neutral-light`（說明、停用）、`--mzn-color-text-neutral-faint`（最淡） |
+| `--mzn-color-text-link`、`--mzn-color-primary`              | `--mzn-color-text-brand`（文字）、`--mzn-color-background-brand`／`--mzn-color-border-brand`（底色／邊框） |
+| `--mzn-color-danger`、`--mzn-color-error`（單獨）           | `--mzn-color-text-error`、`--mzn-color-background-error`、`--mzn-color-border-error` |
+
+> 對照為近似對應，依實際用途與設計稿選擇。1.10.2 的 `surface` 後綴為 `solid`、`strong`、`subtle`、`ghost`；`border`、`text` 等 context 一律需要 tone 後綴，沒有「無後綴」的預設值。
+
 ---
 
 ## Spacing System

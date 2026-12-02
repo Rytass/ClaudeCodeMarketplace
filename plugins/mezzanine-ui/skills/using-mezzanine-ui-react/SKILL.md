@@ -598,7 +598,7 @@ Internal components, not typically used directly but available for advanced cust
 
 Mezzanine-UI uses a **Primitives + Semantic** two-layer architecture.
 
-See [references/DESIGN_TOKENS.md](references/DESIGN_TOKENS.md) for detailed design tokens.
+See [references/DESIGN_TOKENS.md](references/DESIGN_TOKENS.md) for detailed design tokens, including the 「常見但不存在的 token」 reverse lookup (`--mzn-color-border`, `--mzn-color-text-primary` etc. do not exist in 1.x and fail silently).
 
 ### Quick Reference
 
