@@ -185,3 +185,5 @@ export class ToolbarComponent {
 - **loading 攔截**：`loading` 為 `true` 時，click 事件在 capture phase 被攔截，防止重複提交。
 - **DI 繼承**：`MznButtonGroup` 透過 `MZN_BUTTON_GROUP` token 向子按鈕注入預設值；這是 Angular 版特有的 DI 機制，React 版沒有對應概念。
 - **注意**：不要將 `mznButton` 套用在 `<div>` 上作為按鈕使用；請使用 `<button>` 以確保鍵盤可及性。
+- **icon-only 按鈕需自備 `aria-label`**：`tooltipText` 只渲染 hover 的 tooltip `<div>`，不設 `aria-label`／`aria-describedby`，**不是 accessible name**（`button.directive.ts` 僅處理 `aria-disabled`）。✅ `<button mznButton iconType="icon-only" aria-label="刪除" tooltipText="刪除">`。
+- **`mznButton` 不設 `type`**：`<button>` 在 `<form>` 內預設為 submit；非送出用途請明確寫 `type="button"`。
