@@ -320,7 +320,7 @@ const treeOptions = [
 | `showTextInputAfterTags` | `boolean` | `false` | Multiple mode: show a text input after the tags (inline search) |
 | `type`              | `SelectTriggerType` | `'default'` | `'default' \| 'error'` (no other members)                   |
 
-> `SelectTriggerBaseProps` extends `TextFieldProps` (with omissions) and contains shared trigger configuration. The `isForceClearable` prop bypasses the default clearable logic (which requires `mode='multiple'` with selected values) and always shows the clear button. Useful for multi-select scenarios where the clear button should remain visible.
+> `SelectTriggerBaseProps` extends `TextFieldProps` (with omissions) and contains shared trigger configuration. The `isForceClearable` prop bypasses the default clearable logic (which only enables the clear button for `mode='multiple'` with selected values) and always shows the clear button, in both `single` and `multiple` mode (forwarded to the trigger since 1.7.2). In `single` mode this is the only way to get a clear button.
 
 ---
 
@@ -366,7 +366,7 @@ const treeOptions = [
 | 大型選項列表（1000+ 項） | 使用 `onScroll` 實現無限滾動 | 虛擬化加載防止初始化阻塞，提升性能 |
 | 需要搜尋功能 | 在 `options` 前加入搜尋邏輯，篩選提供的選項 | Select 本身不提供搜尋，由外層元件控制 options 內容 |
 | 多層級分類選項 | 使用樹狀 `options` 結構搭配 `children` | DropdownOption 支援 `children` 構建層級結構 |
-| 多選且需要始終保持清除按鈕 | 使用 SelectTrigger 搭配 `isForceClearable={true}` | 強制顯示清除按鈕，即使無選中值 |
+| 單選需要清除按鈕，或多選需要始終保持清除按鈕 | `<Select isForceClearable />`（單選預設沒有清除鈕） | 強制顯示清除按鈕，即使無選中值（1.7.2 起單選也有效） |
 
 ### 常見錯誤
 

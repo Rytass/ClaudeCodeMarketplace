@@ -721,7 +721,7 @@ const [value, setValue] = useState<SelectValue | null>(null);
 
 | Prop               | Type      | Default | Description                                               |
 | ------------------ | --------- | ------- | --------------------------------------------------------- |
-| `isForceClearable` | `boolean` | `false` | Force clear button display in multi-select mode (on SelectTrigger) |
+| `isForceClearable` | `boolean` | `false` | Force clear button display in both single and multiple mode (forwarded to the trigger since 1.7.2; single mode has no clear button without it) |
 
 **v1.4.0**: New opt-in `flip?: boolean` prop (default `false`), forwarded to the underlying `Dropdown`. When enabled, the menu flips above the input near the bottom of the viewport while keeping its width and horizontal alignment with the anchor.
 

@@ -4,13 +4,15 @@
 
 部分容器元件會在 **runtime** 用 `Children.map` / `isValidElement` / `child.type === X` 對 `children` 做型別檢查，**只渲染白名單內的子元件**。傳入其他 JSX（自訂元件、`<div>` 包裝、Fragment 內亂塞、錯誤的 Button variant 等）時，雖然 React 樹中還在，**畫面會直接消失**，且部分元件靜默無提示。
 
-> 任何時候 ContentHeader / PageHeader / Tab / Layout / Navigation / Accordion 等容器「JSX 寫了但畫面不顯示」，**第一個檢查點就是 children 是否在白名單內**。`<></>` Fragment 不會被解開、`<div>` 不會被穿透。
+> 任何時候 ContentHeader / PageHeader / Tab / Layout / Navigation / Accordion 等容器「JSX 寫了但畫面不顯示」，**第一個檢查點就是 children 是否在白名單內**。`<div>` 不會被穿透；`ContentHeader` 會展開 `<></>` Fragment（內含的白名單元件可用），但自訂元件包裝的 `Button` 不會渲染。
 
 ## 過濾規則一覽
 
 | 元件 | 接受的 children | 被丟棄的 children | 失敗模式 |
 | --- | --- | --- | --- |
-| `ContentHeader` | `<a>` / 帶 `href` 元素（返回鈕）、`Input variant="search"`、`Select`、`Toggle`、`Checkbox`、`Button`（**限 `base-primary` / `base-secondary` / `destructive-secondary` / undefined**）、icon-only `Button` 包進 `Dropdown` | 一般 `<div>`、`Typography`、自訂 wrapper、其他 variant 的 `Button`、無 icon 的 `Button` 包進 `Dropdown`、`SegmentedControl`（見下方註） | console.warn + 不渲染 |
+| `ContentHeader` | `<a>` / 帶 `href` 元素（返回鈕）、`Input variant="search"`、`Select`、`Toggle`、`Checkbox`、`Button`（**限 `base-primary` / `base-secondary` / `destructive-secondary` / undefined**）、icon-only `Button` 包進 `Dropdown` | 一般 `<div>`、`Typography`、自訂 wrapper（含包了 `Button` 的自訂元件）、其他 variant 的 `Button`（`base-text-link`、`base-ghost`、`destructive-primary` 等）、無 icon 的 `Button` 包進 `Dropdown`、`SegmentedControl`（見下方註） | console.warn + 不渲染 |
+
+> **註 — `ContentHeader` 內的 `Button` 一律被強制 `type="button"`、`size` 同 header**：`type="submit"` 會被覆寫，送出表單改在 `onClick` 內呼叫 `requestSubmit()`／`handleSubmit`。放在 `PageHeader` 內時 `ContentHeader` 強制 `size="main"`，按鈕因此也是 main，無法縮成 sub。
 
 > **註 — `SegmentedControl` 只是 `ContentHeader` 不吃它，不是 Mezzanine 沒有這個元件。**
 > `ContentHeaderProps` 的型別 union 含 `SegmentedControlProps` 但內部未實作渲染分支。
