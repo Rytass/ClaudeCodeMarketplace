@@ -141,6 +141,14 @@ import { MznDatePicker } from '@mezzanine-ui/ng/date-picker';
 import type { DateType } from '@mezzanine-ui/core/calendar';
 import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 
+// DateType 為 ISO UTC 字串，不可用 toISOString().split('T')[0]（UTC+8 會少一天）；先轉本地日期再比較
+const toLocalDate = (value: string | Date): string => {
+  const d = new Date(value);
+  const pad = (n: number): string => String(n).padStart(2, '0');
+
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+};
+
 @Component({
   imports: [MznDatePicker, MznFormField, ReactiveFormsModule],  // MznFormField from '@mezzanine-ui/ng/form'
 })
@@ -150,8 +158,7 @@ export class BookingFormComponent {
   });
 
   readonly isPastDate = (date: DateType): boolean => {
-    // Compare date string to today's ISO date
-    return date < new Date().toISOString().split('T')[0];
+    return toLocalDate(date) < toLocalDate(new Date());
   };
 }
 ```
@@ -220,3 +227,6 @@ export class BookingFormComponent {
 - Unlike React's `onChange?: (date) => void`, Angular uses CVA — no explicit handler needed when using `formControlName` / `[(ngModel)]`.
 - `(dateChanged)` is provided as an additional event output alongside CVA, useful when you need to react to date changes without forms (e.g. driving a separate filter).
 - See also `DateRangePicker.md` for the range variant, and `DateTimePicker.md` for combined date+time selection.
+- **`dateChanged` 與 CVA 可能收到 `undefined`**：按清除鈕會送 `undefined`（`onClear`），型別為 `DateType | undefined`，handler 要用 `if (!value)` 判斷。輸入框為空或不完整時按 Enter／點外部不會送值。
+- **值是 ISO UTC instant 字串（dayjs／moment 轉接器為 `toISOString()`，Temporal 為 `toInstant().toString()`）**：台北時間 12/02 00:00 是 `2026-12-01T16:00:00.000Z`，**直接取前 10 碼（`split('T')[0]`、`slice(0, 10)`）會少一天**。要日期字串請用 date library 轉回本地時區再 format（例如 `dayjs(value).format('YYYY-MM-DD')`）；沒有 date library 時用本地年月日組字串。Luxon 轉接器的 `toISO()` 帶本地 offset，不受影響，但跨轉接器不要依賴此行為。
+- **focus 時輸入框被重設為格式樣板**：內部值不符 `format` 的遮罩時（`value` 用了不同格式解析出的字串），focus 會把顯示重設成樣板（看起來被清空）；incomplete 輸入 blur 同樣重設顯示，且只重設顯示、不發出 `undefined`（`DatePicker` 未綁定 `valueCleared`，依原始碼推導）。

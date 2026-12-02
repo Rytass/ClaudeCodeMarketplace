@@ -141,6 +141,14 @@ import { MznMultipleDatePicker } from '@mezzanine-ui/ng/multiple-date-picker';
 import type { DateType } from '@mezzanine-ui/core/calendar';
 import { ReactiveFormsModule, FormGroup, FormControl } from '@angular/forms';
 
+// DateType 為 ISO UTC 字串，不可用 toISOString().split('T')[0]（UTC+8 會少一天）；先轉本地日期再比較
+const toLocalDate = (value: string | Date): string => {
+  const d = new Date(value);
+  const pad = (n: number): string => String(n).padStart(2, '0');
+
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+};
+
 @Component({
   imports: [MznMultipleDatePicker, MznFormField, ReactiveFormsModule],
 })
@@ -150,7 +158,7 @@ export class BlackoutScheduleComponent {
   });
 
   readonly isPastDate = (date: DateType): boolean =>
-    date < new Date().toISOString().split('T')[0];
+    toLocalDate(date) < toLocalDate(new Date());
 
   onDatesChange(dates: ReadonlyArray<DateType>): void {
     console.log('Confirmed dates:', dates);

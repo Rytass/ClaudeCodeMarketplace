@@ -164,6 +164,14 @@ export const appConfig: ApplicationConfig = {
 import { MznDateTimePicker } from '@mezzanine-ui/ng/date-time-picker';
 import type { DateType } from '@mezzanine-ui/core/calendar';
 
+// DateType 為 ISO UTC 字串，不可用 toISOString().split('T')[0]（UTC+8 會少一天）；先轉本地日期再比較
+const toLocalDate = (value: string | Date): string => {
+  const d = new Date(value);
+  const pad = (n: number): string => String(n).padStart(2, '0');
+
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+};
+
 @Component({
   imports: [MznDateTimePicker, MznFormField, ReactiveFormsModule],
 })
@@ -175,7 +183,7 @@ export class ScheduleFormComponent {
   };
 
   readonly isPastDate = (d: DateType): boolean =>
-    d < new Date().toISOString().split('T')[0];
+    toLocalDate(d) < toLocalDate(new Date());
 
   readonly form = new FormGroup({
     appointmentTime: new FormControl<DateType | undefined>(undefined),

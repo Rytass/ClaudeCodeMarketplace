@@ -139,6 +139,14 @@ import { MznDateRangePicker } from '@mezzanine-ui/ng/date-range-picker';
 import type { RangePickerValue } from '@mezzanine-ui/core/picker';
 import type { DateType } from '@mezzanine-ui/core/calendar';
 
+// DateType 為 ISO UTC 字串，不可用 toISOString().split('T')[0]（UTC+8 會少一天）；先轉本地日期再比較
+const toLocalDate = (value: string | Date): string => {
+  const d = new Date(value);
+  const pad = (n: number): string => String(n).padStart(2, '0');
+
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+};
+
 @Component({
   imports: [MznDateRangePicker, MznFormField, ReactiveFormsModule],
 })
@@ -148,7 +156,7 @@ export class ReportFormComponent {
   });
 
   readonly isFutureDate = (date: DateType): boolean =>
-    date > new Date().toISOString().split('T')[0];
+    toLocalDate(date) > toLocalDate(new Date());
 
   onRangeSelected(range: RangePickerValue): void {
     console.log('Range selected:', range);
@@ -222,3 +230,6 @@ The component also exposes a public method `resetPickingState()` that forwards t
 - `MznDateRangePicker` does not implement `setDisabledState`；`formControl.disable()` 不會讓元件進入 disabled，請另外綁定 `[disabled]`。
 - 點擊元件外部（`ClickAwayService`）時會執行 cancel：清除 staged 選取並關閉面板（同時觸發 `onTouched`）。
 - See `DatePicker.md` for the single-date variant and `MznCalendarConfigProvider` setup details.
+- **重新選取會先送 `[undefined, undefined]`**：立即提交模式下，已有完整區間時再點日曆，第一下（只選起點）會先經 CVA／`rangeChanged` 送出 `[undefined, undefined]`，第二下才送 `[from, to]`。handler 必須接受空區間，不要把它當錯誤，也不要在此時清掉表單其他狀態。
+- **值是 ISO UTC instant 字串**（同 [DatePicker](DatePicker.md)）：取前 10 碼在 UTC+8 會少一天，先轉本地時區再 format。
+- **輸入不完整 blur 會被重設**：只填一半或無法解析／未通過 `validateFrom`／`validateTo` 的日期欄，在 blur 時顯示被重設為格式樣板。
