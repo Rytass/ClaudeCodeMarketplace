@@ -15,7 +15,7 @@ Angular 端與 React 端類似，多個容器元件透過 **named `ng-content` s
 | `[mznSection]` | `ng-content select`：`[mznContentHeader]`、`[mznFilterArea]`、`[mznTabs]`／`[sectionTab]`，其餘進主內容 | 包在另一層 div 內就落入主內容區；渲染順序固定為 contentHeader → filterArea → tabs → content，與書寫順序無關 |
 | `[mznNavigation]` | `[mznNavigationHeader]` / `[mznNavigationFooter]` / `<mzn-navigation-option>` / `<mzn-navigation-option-category>` | 用原生 `<a>` / `<li>` → 不被識別、不渲染 |
 | `[mznAccordion]` | `[mznAccordionTitle]` / `[mznAccordionContent]` / `[mznAccordionActions]` | 缺少 directive selector → 內容區或 actions 不出現 |
-| `[mznContentHeader]` 內 actions slot | 只接受 `<button mznButton>` 且 variant ∈ `base-primary` / `base-secondary` / `destructive-secondary` | 自訂 `<div>` wrapper / 其他 variant 不渲染 |
+| `[mznContentHeader]` | 具名 slot：`[contentHeaderBackButton]` / `[contentHeaderFilter]` / `[contentHeaderActions]` / `[contentHeaderUtilities]` | 沒帶 slot attribute 的直接子代落在未命名 slot，畫面錯位或不顯示。**Angular 不像 React 依 `Button` variant 過濾、也不強制 `type`／`size`**，任何 variant 都會渲染 |
 
 ## 常見錯誤
 
