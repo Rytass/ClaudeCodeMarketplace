@@ -2,7 +2,7 @@
 
 Foundation visual variable definitions for the design system. Mezzanine-UI uses a **Primitives + Semantic** two-layer architecture.
 
-> Baseline: `@mezzanine-ui/react` `1.10.2` · `@mezzanine-ui/core` ≥ `1.3.3` · `@mezzanine-ui/system` / `@mezzanine-ui/icons` ≥ `1.0.2`. Last verified: 2026-11-22.
+> Baseline: `@mezzanine-ui/react` `1.11.0` · `@mezzanine-ui/core` ≥ `1.4.0` · `@mezzanine-ui/system` / `@mezzanine-ui/icons` ≥ `1.0.2`. Last verified: 2026-12-02.
 >
 > Source: [GitHub](https://github.com/Mezzanine-UI/mezzanine/tree/main/packages/system/src)
 
@@ -320,7 +320,7 @@ Examples:
 | `--mzn-color-text-link`、`--mzn-color-primary`              | `--mzn-color-text-brand`（文字）、`--mzn-color-background-brand`／`--mzn-color-border-brand`（底色／邊框） |
 | `--mzn-color-danger`、`--mzn-color-error`（單獨）           | `--mzn-color-text-error`、`--mzn-color-background-error`、`--mzn-color-border-error` |
 
-> 對照為近似對應，依實際用途與設計稿選擇。1.10.2 的 `surface` 後綴為 `solid`、`strong`、`subtle`、`ghost`；`border`、`text` 等 context 一律需要 tone 後綴，沒有「無後綴」的預設值。
+> 對照為近似對應，依實際用途與設計稿選擇。1.11.0 的 `surface` 後綴為 `solid`、`strong`、`subtle`、`ghost`；`border`、`text` 等 context 一律需要 tone 後綴，沒有「無後綴」的預設值。
 
 ---
 

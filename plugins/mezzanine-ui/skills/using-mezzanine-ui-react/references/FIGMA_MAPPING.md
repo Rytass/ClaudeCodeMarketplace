@@ -2,7 +2,7 @@
 
 Maps Figma design file components to React code.
 
-> Baseline: `@mezzanine-ui/react` `1.10.2` · `@mezzanine-ui/core` ≥ `1.3.3` · `@mezzanine-ui/system` / `@mezzanine-ui/icons` ≥ `1.0.2`. Last verified: 2026-11-22.
+> Baseline: `@mezzanine-ui/react` `1.11.0` · `@mezzanine-ui/core` ≥ `1.4.0` · `@mezzanine-ui/system` / `@mezzanine-ui/icons` ≥ `1.0.2`. Last verified: 2026-12-02.
 
 ## Table of Contents
 
@@ -142,7 +142,7 @@ curl -s -H "X-Figma-Token: $MEZZANINE_FIGMA_TOKEN" \
 
 ### Deprecation Notice (corrected)
 
-Only **one** of these four is actually removed. `ClearActions` / `ContentHeader` / `Scrollbar` still ship — they have simply never been exported from the main `@mezzanine-ui/react` entry (sub-path only, from `0.0.1` through `1.10.2`), and have no `@deprecated` marker. A previous version of this doc incorrectly grouped all four as "removed in v1.4.1"; that date/grouping was wrong.
+Only **one** of these four is actually removed. `ClearActions` / `ContentHeader` / `Scrollbar` still ship — they have simply never been exported from the main `@mezzanine-ui/react` entry (sub-path only, from `0.0.1` through `1.11.0`), and have no `@deprecated` marker. A previous version of this doc incorrectly grouped all four as "removed in v1.4.1"; that date/grouping was wrong.
 
 - **ClearActions**: **Not removed.** Still exists (`src/ClearActions/`), sub-path only — `@mezzanine-ui/react/ClearActions`.
 - **ContentHeader**: **Not removed.** Still exists (`src/ContentHeader/`), sub-path only — `@mezzanine-ui/react/ContentHeader`. Required internally by `PageHeader` / `Section`.

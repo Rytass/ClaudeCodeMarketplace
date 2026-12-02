@@ -2,7 +2,7 @@
 
 Common UI pattern implementation examples.
 
-> Baseline: `@mezzanine-ui/react` `1.10.2` · `@mezzanine-ui/core` ≥ `1.3.3` · `@mezzanine-ui/system` / `@mezzanine-ui/icons` ≥ `1.0.2`. Last verified: 2026-11-22.
+> Baseline: `@mezzanine-ui/react` `1.11.0` · `@mezzanine-ui/core` ≥ `1.4.0` · `@mezzanine-ui/system` / `@mezzanine-ui/icons` ≥ `1.0.2`. Last verified: 2026-12-02.
 
 ## Table of Contents
 

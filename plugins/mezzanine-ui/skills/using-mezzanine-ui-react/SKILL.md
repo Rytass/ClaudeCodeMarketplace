@@ -1,14 +1,14 @@
 ---
 name: using-mezzanine-ui-react
-description: React and Next.js guidance for @mezzanine-ui/react 1.10.2. Use when building Mezzanine forms, tables, filters, navigation, overlays, admin list or detail pages, page layouts and spacing, or choosing components and design tokens in JSX or TSX — including Section composition, 版面對不齊, 間距不一致, 列表頁, 篩選列, 該用哪個元件. For Angular use using-mezzanine-ui-ng.
+description: React and Next.js guidance for @mezzanine-ui/react 1.11.0. Use when building Mezzanine forms, tables, filters, navigation, overlays, admin list or detail pages, page layouts and spacing, or choosing components and design tokens in JSX or TSX — including Section composition, 版面對不齊, 間距不一致, 列表頁, 篩選列, 該用哪個元件. For Angular use using-mezzanine-ui-ng.
 ---
 
 # Mezzanine-UI Design System
 
 **Core principle: All frontend development MUST prefer the Mezzanine-UI design system.**
 
-> Baseline: `@mezzanine-ui/react` `1.10.2` · 需要 `@mezzanine-ui/core` ≥ `1.3.3` · `@mezzanine-ui/system` / `@mezzanine-ui/icons` ≥ `1.0.2` · `react` / `react-dom` ≥ `19`。
-> 元件文件的 `Verified` 標記：以各 `references/components/*.md` 內的 Verified 行為準（本次同步目標 `1.10.2`）。`Switch.md` 刻意不標 `Verified` —— 該元件已不存在於原始碼（真正的開關元件是 `Toggle`）。
+> Baseline: `@mezzanine-ui/react` `1.11.0` · 需要 `@mezzanine-ui/core` ≥ `1.4.0` · `@mezzanine-ui/system` / `@mezzanine-ui/icons` ≥ `1.0.2` · `react` / `react-dom` ≥ `19`。
+> 元件文件的 `Verified` 標記：以各 `references/components/*.md` 內的 Verified 行為準（本次同步目標 `1.11.0`）。`Switch.md` 刻意不標 `Verified` —— 該元件已不存在於原始碼（真正的開關元件是 `Toggle`）。
 > 名稱／型別／預設值對原始碼的比對狀態見 [RECONCILIATION.md](../../RECONCILIATION.md)（尚有未分類的殘差）。
 >
 > **Last verified**: 2026-11-22
@@ -360,10 +360,10 @@ export default function ProductListPage(): JSX.Element {
 
 ---
 
-## What's New in v1.10.2
+## What's New in v1.11.0
 
-> 涵蓋 1.6.0 – 1.10.2（13 個 release），只列影響寫法的變更。1.5.1 以前的歷史、不實 changelog 核對表、移除／未匯出元件說明見 [references/CHANGELOG_NOTES.md](references/CHANGELOG_NOTES.md)。
-> 最低相依：`react` / `react-dom` **≥ 19**、`@mezzanine-ui/core` ≥ 1.3.3、`@mezzanine-ui/system` / `@mezzanine-ui/icons` ≥ 1.0.2。
+> 涵蓋 1.6.0 – 1.11.0（14 個 release），只列影響寫法的變更。1.5.1 以前的歷史、不實 changelog 核對表、移除／未匯出元件說明見 [references/CHANGELOG_NOTES.md](references/CHANGELOG_NOTES.md)。
+> 最低相依：`react` / `react-dom` **≥ 19**、`@mezzanine-ui/core` ≥ 1.4.0、`@mezzanine-ui/system` / `@mezzanine-ui/icons` ≥ 1.0.2。
 
 ### BREAKING / 行為或預設值改變
 
@@ -382,6 +382,8 @@ export default function ProductListPage(): JSX.Element {
 | `Table` | 1.8.0 | bulk actions 的 `mainActions` 改為選填；分隔線只在前面有群組時才渲染 |
 | `Table` | 1.10.1 | dropdown row action 新增選填 `listboxLabel`（預設以 action `name`、bulk overflow 以 `label` 命名 listbox，通常不需設定） |
 | `FilterArea` | 1.7.3 | `loading`（送出鈕 loading，優先於 `submitButtonProps.loading`）、`submitButtonProps` / `resetButtonProps`；`size` / `type` / `onClick` 仍由元件控制，`isDirty` 為 false 時重設鈕維持 disabled |
+| `Table` | 1.11.0 | `resizeStrategy`（僅 `resizable` 時可用）：`'preserve-table-width'`（預設，總寬不變，向最後一欄再向相鄰欄借寬度）／`'grow-table'`（只改被拖的欄，表格變寬並水平捲動）；`TableResizeStrategy` 型別由 `@mezzanine-ui/react` 與 `@mezzanine-ui/core/table` 匯出 |
+| `DateTimeRangePicker` | 1.11.0 | `inputLeftProps` / `inputRightProps` 開始轉傳給兩個內部 picker（共用同一份，勿放 `id` / `name`） |
 | `Calendar` | 1.9.0 | `calendarFooterControlProps`：自訂底部捷徑（今天／本月…），`children` 可為字串或 per-mode map；`CalendarFooterControl` 新增 `disabled`，並匯出 `CalendarFooterControlProps`。Picker 經 `calendarProps` 傳入，map 物件請定義在 render 外保持穩定 |
 | `PageFooter` | 1.8.0 | `dropdownTriggerAriaLabel`：命名 overflow trigger |
 | utilities | 1.8.0 | `splitAriaProps` / `pickAriaProps`：轉傳 `aria-*` props |
@@ -402,6 +404,7 @@ export default function ProductListPage(): JSX.Element {
 - **`Portal`（1.8.0）** — SSR hydration 不再出現 React #418；`disablePortal` 內容 SSR 也就地渲染。
 - **`TextField` / `Input`（1.8.0）** — 受控 input 第一個按鍵不再被吃掉；`aria-*` 轉傳到原生 input；自己的 `onInput` 仍會被呼叫。
 - **其他（1.8.0）** — `ButtonGroup` 會展開 Fragment children（子按鈕吃到群組的 `disabled` / `size` / `variant`）；`Select` 暴露 combobox ARIA 並接受 `aria-label`；`Section` 轉傳原生與 `aria-*` props；`ClearActions` 的 `aria-label` 可覆寫預設 "Close"；`NotificationCenter` 相對時間以 `Intl.RelativeTimeFormat` 在地化、每 30 秒更新；`Modal` / `MediaPreviewModal` 的 `disableScrollLock` 改傳給 backdrop。
+- **Pickers 遮罩輸入（1.11.0）** — 非數字鍵一律被擋（舊 regex 會誤放行 "Backspace" 的字母）；原生 input 預設 `inputMode="numeric"`，可由 `inputProps` 覆寫。
 - **`Tooltip`（1.6.1）** — 窄容器（如 icon-only trigger）內文字不再一字一行。
 
 ---
@@ -676,7 +679,7 @@ document.documentElement.setAttribute('data-density', 'compact');
 When Mezzanine-UI releases a new version, use the `/sync-mezzanine-ui` command to refresh all skill content:
 
 ```
-/sync-mezzanine-ui react 1.10.2
+/sync-mezzanine-ui react 1.11.0
 ```
 
 This orchestrates a team of agents to:

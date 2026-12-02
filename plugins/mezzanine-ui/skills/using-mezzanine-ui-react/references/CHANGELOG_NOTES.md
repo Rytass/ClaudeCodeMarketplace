@@ -2,7 +2,7 @@
 
 > 從 `SKILL.md` 搬出的歷史段落，**保留原文**（僅在 Dropdown `shift` 一處加上更正註記）。
 > 要查「某個 prop 現在到底存不存在／預設值是多少」，**以 [components/*.md](components/) 為準**，不要以本檔的歷史敘事為準。
-> 1.6 以後的變更見 [SKILL.md](../SKILL.md) 的〈What's New in v1.10.2〉。
+> 1.6 以後的變更見 [SKILL.md](../SKILL.md) 的〈What's New in v1.11.0〉。
 
 ---
 
@@ -197,12 +197,14 @@
 
 ---
 
-## 已修正的常見問題（以 1.10.2 原始碼核實）
+## 已修正的常見問題（以 1.11.0 原始碼核實）
 
-舊版本的下列問題在 1.10.2 已不存在，不需要 workaround：
+舊版本的下列問題在 1.11.0 已不存在，不需要 workaround：
 
 | 元件 | 修正版本 | 內容 |
 | ---- | -------- | ---- |
 | `Table` | 1.10.0 | `loading` 骨架列不再是只有 key 的假資料列：不帶 record，`column.render`、`rowExpandable`、`rowState` 等回呼在 loading 時不會被呼叫，`render` 不必再防欄位不存在 |
 | `DatePicker`／`DateRangePicker`／`TimePicker` 等 Picker | 1.10.0 | 快速連續輸入時游標位置競態（#518）：下一個按鍵到達前先還原游標，不再吃字或跳位 |
-| `ContentHeader` | 1.10.2 已核實 | `<></>` Fragment 內的 `Button` 會被展開並正常渲染；被丟棄的是自訂元件包裝的 `Button` 與非白名單 variant，見 [CHILDREN_VALIDATION.md](CHILDREN_VALIDATION.md) |
+| `DateTimeRangePicker` | 1.11.0 | `inputLeftProps` / `inputRightProps` 現在會轉傳給內部兩個 `DateTimePicker`（先前型別接受但被丟棄、設了無效）；兩個 picker 共用同一份，不要放 `id` / `name` 這類須唯一的值 |
+| Picker 遮罩輸入（`DatePicker` 等） | 1.11.0 | 非數字鍵一律被擋（舊 regex 誤放行 "Backspace" 這幾個字母：`B`、`a`、`c`、`k`、`s`、`p`、`e`）；原生 input 預設 `inputMode="numeric"`（Win11 + Edge + 微軟注音下數字不再走 IME composition，可由 `inputProps.inputMode` 覆寫） |
+| `ContentHeader` | 1.11.0 已核實 | `<></>` Fragment 內的 `Button` 會被展開並正常渲染；被丟棄的是自訂元件包裝的 `Button` 與非白名單 variant，見 [CHILDREN_VALIDATION.md](CHILDREN_VALIDATION.md) |

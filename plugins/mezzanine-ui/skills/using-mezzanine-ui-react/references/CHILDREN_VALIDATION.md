@@ -1,6 +1,6 @@
 # Children Validation Pitfalls
 
-> Verified 1.10.2 (2026-11-22) · 從 SKILL.md 搬出的完整版。
+> Verified 1.11.0 (2026-12-02) · 從 SKILL.md 搬出的完整版。
 
 部分容器元件會在 **runtime** 用 `Children.map` / `isValidElement` / `child.type === X` 對 `children` 做型別檢查，**只渲染白名單內的子元件**。傳入其他 JSX（自訂元件、`<div>` 包裝、Fragment 內亂塞、錯誤的 Button variant 等）時，雖然 React 樹中還在，**畫面會直接消失**，且部分元件靜默無提示。
 
