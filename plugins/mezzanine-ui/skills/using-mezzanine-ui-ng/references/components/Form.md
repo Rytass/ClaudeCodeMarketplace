@@ -160,3 +160,5 @@ export class MyFormComponent {
 - Unlike the React `<Form>` component where severity is read from a React Context, the Angular version uses Angular DI via an `InjectionToken`.
 - The `layout` default is `'horizontal'` (label left, input right). Use `'vertical'` for stacked layouts. `'stretch'` is a third layout variant (FormFieldLayout.STRETCH).
 - `MznFormGroup` and `MznFormField` are standalone and do not need to be added to an `NgModule`.
+- **控制項 `size="sub"` 但外框仍是 main 高度**：欄位外框 `__control-field-slot` 的最小高度由 `controlFieldSlotLayout` 決定，預設 `main`（38px；`sub` 為 30px）。`sub` 控制項要搭配 `[controlFieldSlotLayout]="ControlFieldSlotLayout.SUB"`（`@mezzanine-ui/core/form`），控制項尺寸與 slot 一致。
+- **`density` 的作用範圍**：`horizontal` 時 `base` 的標籤寬度為內容寬；`tight`／`narrow`／`wide` 把標籤寬度固定為 160／240／320px，讓多個欄位的標籤欄等寬對齊，輸入區 `max-width` 為 640px。`stretch` 時 `tight`／`narrow`／`wide` 限制輸入區 `max-width` 為 240／400／560px。`vertical` 忽略 `density`。

@@ -175,3 +175,6 @@ export class SearchComponent {
 - For `search` variant, `clearable` defaults to `true`; pass `[clearable]="false"` to disable the clear button.
 - **`selectButton.onClick`** — although the field exists on the config type in source, it is not called by the component. Do not rely on it; use the `(selectOptionSelected)` output instead.
 - **`actionButton.position`** — when `position` is omitted from the config object, `actionButtonPosition()` returns `null` and the action button is not rendered at all. There is no default side.
+- **原生 `focus`／`blur` 事件綁在 host 不會觸發**：`mznInput` 的 host 是容器 `<div>`，內部 `<input>` 只接出 `(valueChange)`；`(keydown)`、`(click)` 等會冒泡的事件可直接綁在 host，但 `focus`／`blur` 不冒泡。❌ `<div mznInput (focus)="onFocus()">` 靜默無效；✅ 改綁 `(focusin)`／`(focusout)`。
+- **`variant="measure"` 的對齊**：內部 `<input>` 有 inline `text-align: right`（`[style.text-align]`），class 或 component SCSS 都蓋不掉，只有 `!important` 能覆寫。要靠左請改用 `variant="affix"` + `suffixText`。
+- **`variant="measure"` 預設 parser 無法逐字輸入小數（依原始碼推導，未實測）**：`onInput` 以 `String(parseNumberWithCommas(raw))` 解析並回寫顯示值，`1.` 會立刻變 `1`、`1.0` 變 `1`；空字串或非數字時 `parseNumberWithCommas` 回傳 `null`，`String(null)` 為 `'null'`。需要小數或清空時自備 `[parser]`／`[formatter]`（保留尾端小數點與零、空字串回 `''`），或改用 `variant="number"`。`(valueChange)` 收到的是去除千分位後的字串，不是 number。
