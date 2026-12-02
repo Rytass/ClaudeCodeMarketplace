@@ -4,7 +4,7 @@
 >
 > **Storybook**: `Others/FloatingButton`
 >
-> **Source**: [GitHub Source Code](https://github.com/Mezzanine-UI/mezzanine/tree/main/packages/react/src/FloatingButton) · Verified 1.10.2 (2026-11-22)
+> **Source**: [GitHub Source Code](https://github.com/Mezzanine-UI/mezzanine/tree/main/packages/react/src/FloatingButton) · Verified 1.11.0 (2026-12-02)
 
 A floating action button component that stays fixed on the page. Internally uses the `Button` component with fixed `variant="base-primary"`, `size="main"`, and `tooltipPosition="left"`. Supports auto-hide when `open` state is active.
 

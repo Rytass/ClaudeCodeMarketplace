@@ -4,7 +4,7 @@
 >
 > **Storybook**: `Feedback/Drawer`
 >
-> **Source**: [GitHub Source Code](https://github.com/Mezzanine-UI/mezzanine/tree/main/packages/react/src/Drawer) · Verified 1.10.2 (2026-11-22)
+> **Source**: [GitHub Source Code](https://github.com/Mezzanine-UI/mezzanine/tree/main/packages/react/src/Drawer) · Verified 1.11.0 (2026-12-02)
 
 A drawer component that slides out from the edge of the page, used to display detailed information or forms.
 

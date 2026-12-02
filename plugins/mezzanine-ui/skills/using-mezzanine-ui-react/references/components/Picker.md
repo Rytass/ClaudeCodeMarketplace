@@ -4,7 +4,7 @@
 >
 > **Live Examples**: 此元件在 Storybook 沒有獨立頁面（內部基底元件），請直接參考各 Picker 家族元件的 Storybook 頁面。
 >
-> **Source**: Verified 1.10.2 (2026-11-22) — Internal module. Directory exists at [packages/react/src/Picker](https://github.com/Mezzanine-UI/mezzanine/tree/main/packages/react/src/Picker); there is no single `Picker.tsx` entry. Props below were checked against the 1.10.2 sources of PickerTrigger.tsx, PickerTriggerWithSeparator.tsx, RangePickerTrigger.tsx, FormattedInput.tsx, useDateInputFormatter.ts, usePickerValue.ts, usePickerInputValue.ts, usePickerDocumentEventClose.ts and useTabKeyClose.ts.
+> **Source**: Verified 1.11.0 (2026-12-02) — Internal module. Directory exists at [packages/react/src/Picker](https://github.com/Mezzanine-UI/mezzanine/tree/main/packages/react/src/Picker); there is no single `Picker.tsx` entry. Props below were checked against the 1.11.0 sources of PickerTrigger.tsx, PickerTriggerWithSeparator.tsx, RangePickerTrigger.tsx, FormattedInput.tsx, useDateInputFormatter.ts, usePickerValue.ts, usePickerInputValue.ts, usePickerDocumentEventClose.ts and useTabKeyClose.ts.
 
 Internal shared Picker base components and Hooks, used by picker components such as DatePicker, DateRangePicker, TimePicker, TimeRangePicker, DateTimePicker, etc. Not recommended for direct use, but can be referenced or composed when building custom pickers.
 
@@ -112,6 +112,8 @@ A dual input trigger based on TextField (left and right separated by a divider),
 | `validateRight`         | `(isoDate: string) => boolean`                         | -        | Right custom validation function               |
 | `valueLeft`             | `string`                                               | -        | Left input value                               |
 | `valueRight`            | `string`                                               | -        | Right input value                              |
+
+> **FormattedInput (1.11.0)**: the native `<input>` now defaults to `inputMode="numeric"` (the mask only accepts digits; override via `inputProps.inputMode` / `inputLeftProps.inputMode`). The mask handler now blocks every non-digit single-character key — the old regex also let the letters of the word "Backspace" through. `inputProps` after the spread still wins.
 
 > Extends `Omit<TextFieldProps, 'active' | 'children' | 'defaultChecked' | 'disabled' | 'readonly' | 'typing'>`; there is only `hoverValueLeft` (no `hoverValueRight`) in source. `inputLeftProps` / `inputRightProps` are `Omit<NativeElementPropsWithoutKeyAndRef<'input'>, 'defaultValue' | 'disabled' | 'onChange' | 'placeholder' | 'readOnly' | 'required' | 'value' | `aria-${'disabled' | 'multiline' | 'readonly' | 'required'}`>`. Exported from the `@mezzanine-ui/react/Picker` sub-path (with `PickerTriggerWithSeparatorProps`), not from the main entry.
 

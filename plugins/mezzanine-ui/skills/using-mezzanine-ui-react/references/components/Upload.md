@@ -4,7 +4,7 @@
 >
 > **Storybook**: `Data Entry/Upload/Upload`
 >
-> **Source Verification**: [GitHub Source](https://github.com/Mezzanine-UI/mezzanine/tree/main/packages/react/src/Upload) | Verified 1.10.2 (2026-11-22)
+> **Source Verification**: [GitHub Source](https://github.com/Mezzanine-UI/mezzanine/tree/main/packages/react/src/Upload) | Verified 1.11.0 (2026-12-02)
 
 File upload component with support for multiple display modes and upload status management.
 

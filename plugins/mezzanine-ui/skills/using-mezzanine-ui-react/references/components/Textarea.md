@@ -4,7 +4,7 @@
 >
 > **Storybook**: `Data Entry/Textarea`
 >
-> **Source Verification**: [GitHub Source](https://github.com/Mezzanine-UI/mezzanine/tree/main/packages/react/src/Textarea) | Verified 1.10.2 (2026-11-22)
+> **Source Verification**: [GitHub Source](https://github.com/Mezzanine-UI/mezzanine/tree/main/packages/react/src/Textarea) | Verified 1.11.0 (2026-12-02)
 
 Multi-line text input component for entering longer text content.
 

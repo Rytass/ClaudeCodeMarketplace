@@ -4,7 +4,7 @@
 >
 > **Storybook**: `Internal/Notifier`
 >
-> **Source**: [GitHub Source](https://github.com/Mezzanine-UI/mezzanine/tree/main/packages/react/src/Notifier)  · Verified 1.10.2 (2026-11-22)
+> **Source**: [GitHub Source](https://github.com/Mezzanine-UI/mezzanine/tree/main/packages/react/src/Notifier)  · Verified 1.11.0 (2026-12-02)
 
 Notifier factory function for creating custom notification systems. It is the underlying implementation of Message, NotificationCenter, and other components.
 

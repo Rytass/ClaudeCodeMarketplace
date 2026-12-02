@@ -4,7 +4,7 @@
 >
 > **Storybook**: `Data Entry/Radio`
 >
-> **Source Verification**: [GitHub Source](https://github.com/Mezzanine-UI/mezzanine/tree/main/packages/react/src/Radio) · Verified 1.10.2 (2026-11-22)
+> **Source Verification**: [GitHub Source](https://github.com/Mezzanine-UI/mezzanine/tree/main/packages/react/src/Radio) · Verified 1.11.0 (2026-12-02)
 
 Radio button component supporting normal mode and segment mode.
 
@@ -107,7 +107,7 @@ Extends `InputCheckGroupProps` (excluding `onChange`, `type`).
 | `size`         | `InputCheckSize` (`'main' \| 'sub' \| 'minor'`)          | -              | Size (typed `InputCheckSize`, wider than `RadioSize`; no default in `RadioGroup`; each `Radio` falls back to `'main'`) |
 | `value`        | `string`                                                 | -              | Controlled selected value                  |
 
-> `orientation` is declared in `InputCheckGroupProps` (body), inherited via `extends Omit<InputCheckGroupProps, 'onChange' | 'type'>`; it is a real prop (`'horizontal' | 'vertical'`, default `'horizontal'`, rendered as `aria-orientation`). Root has `role="radiogroup"`. When `options` is used, only `disabled`, `error`, `hint`, `withInputConfig` (plus `id` as `value` and `name` as label) are forwarded to each `Radio` — the option's `icon` is **not** forwarded in 1.10.2, so for icons in `type="segment"` use `children` with `<Radio icon={...}>`.
+> `orientation` is declared in `InputCheckGroupProps` (body), inherited via `extends Omit<InputCheckGroupProps, 'onChange' | 'type'>`; it is a real prop (`'horizontal' | 'vertical'`, default `'horizontal'`, rendered as `aria-orientation`). Root has `role="radiogroup"`. When `options` is used, only `disabled`, `error`, `hint`, `withInputConfig` (plus `id` as `value` and `name` as label) are forwarded to each `Radio` — the option's `icon` is **not** forwarded in 1.11.0, so for icons in `type="segment"` use `children` with `<Radio icon={...}>`.
 
 ### RadioGroupNormalProps (type: 'radio')
 

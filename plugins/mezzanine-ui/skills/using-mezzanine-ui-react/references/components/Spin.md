@@ -4,7 +4,7 @@
 >
 > **Storybook**: `Feedback/Spin`
 >
-> **Source**: [GitHub Source](https://github.com/Mezzanine-UI/mezzanine/tree/main/packages/react/src/Spin) · Verified 1.10.2 (2026-11-22)
+> **Source**: [GitHub Source](https://github.com/Mezzanine-UI/mezzanine/tree/main/packages/react/src/Spin) · Verified 1.11.0 (2026-12-02)
 
 Spinning loading component for indicating content is loading.
 

@@ -4,14 +4,14 @@
 >
 > **Storybook**: `Data Display/Section`
 >
-> **Source**: [GitHub Source](https://github.com/Mezzanine-UI/mezzanine/tree/main/packages/react/src/Section) · Verified 1.10.2 (2026-11-22)
+> **Source**: [GitHub Source](https://github.com/Mezzanine-UI/mezzanine/tree/main/packages/react/src/Section) · Verified 1.11.0 (2026-12-02)
 
 Section container component for composing `ContentHeader`, `FilterArea`, `Tab`, and other sub-components to build structured page sections. The passed `contentHeader` and `filterArea` automatically receive `size="sub"`.
 
 > **Aliases** — Panel · Fieldset · Well · Card（作為頁面區塊時）· 區塊 · 卡片式區塊 · Figma `Section / *`
 > **Not for** — 圖文卡片／商品卡（用 [`Card`](Card.md) 家族）。`Section` 自帶 16px 內距與底色，**不要再幫它補 padding**，外側 gutter 由 page body wrapper 提供。
 
-> **ContentHeader note**: `ContentHeader` is not exported from the `@mezzanine-ui/react` main entry and never has been — verified against the published `src/index.ts` of every release from 1.0.0 through 1.10.2. It is not removed, and it carries no `@deprecated` marker in source. However, it **remains internally required** by Section's `contentHeader` prop — runtime validation rejects any other component type. Import `ContentHeader` via the sub-path `@mezzanine-ui/react/ContentHeader` and continue using it as shown in the examples below. See [ContentHeader.md](ContentHeader.md) for details.
+> **ContentHeader note**: `ContentHeader` is not exported from the `@mezzanine-ui/react` main entry and never has been — verified against the published `src/index.ts` of every release from 1.0.0 through 1.11.0. It is not removed, and it carries no `@deprecated` marker in source. However, it **remains internally required** by Section's `contentHeader` prop — runtime validation rejects any other component type. Import `ContentHeader` via the sub-path `@mezzanine-ui/react/ContentHeader` and continue using it as shown in the examples below. See [ContentHeader.md](ContentHeader.md) for details.
 
 ## Import
 
@@ -28,7 +28,7 @@ import type { SectionProps, SectionGroupProps } from '@mezzanine-ui/react';
 
 The component is typed as `PropsWithChildren<SectionProps> & RefAttributes<HTMLDivElement>`, so it accepts `children` and a standard div `ref`.
 
-> **Important (1.10.2)**: `SectionProps extends NativeElementPropsWithoutKeyAndRef<'div'>` and the component spreads the remaining props (`...rest`: `style`, `id`, `data-*`, `aria-*`, event handlers, etc.) onto the root `<div>`. (Earlier versions of this document claimed otherwise; that no longer matches source.) `children` is rendered inside an inner `<div className="mzn-section__content">` after the slots.
+> **Important (1.11.0)**: `SectionProps extends NativeElementPropsWithoutKeyAndRef<'div'>` and the component spreads the remaining props (`...rest`: `style`, `id`, `data-*`, `aria-*`, event handlers, etc.) onto the root `<div>`. (Earlier versions of this document claimed otherwise; that no longer matches source.) `children` is rendered inside an inner `<div className="mzn-section__content">` after the slots.
 
 | Property        | Type                               | Default | Description                                                          |
 | --------------- | ---------------------------------- | ------- | -------------------------------------------------------------------- |

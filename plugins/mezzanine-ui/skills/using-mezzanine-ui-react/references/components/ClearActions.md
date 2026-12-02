@@ -1,12 +1,12 @@
 # ClearActions Component
 
-> **Export status (1.10.2)**: Source exists at `packages/react/src/ClearActions` but is **not re-exported from `src/index.ts`**, so `import { ClearActions } from '@mezzanine-ui/react'` does not work. Import it via the sub-path `@mezzanine-ui/react/ClearActions` (default export; `ClearActionsProps` as a type export). It is a real, functional component (not deprecated) and is used internally by Modal, Drawer, TextField, InlineMessage, AlertBanner, and Upload.
+> **Export status (1.11.0)**: Source exists at `packages/react/src/ClearActions` but is **not re-exported from `src/index.ts`**, so `import { ClearActions } from '@mezzanine-ui/react'` does not work. Import it via the sub-path `@mezzanine-ui/react/ClearActions` (default export; `ClearActionsProps` as a type export). It is a real, functional component (not deprecated) and is used internally by Modal, Drawer, TextField, InlineMessage, AlertBanner, and Upload.
 
 > **Category**: Internal (sub-path only)
 >
 > **Storybook**: `Internal/ClearActions`
 >
-> **Source**: [GitHub Source Code](https://github.com/Mezzanine-UI/mezzanine/tree/main/packages/react/src/ClearActions) · Verified 1.10.2 (2026-11-22)
+> **Source**: [GitHub Source Code](https://github.com/Mezzanine-UI/mezzanine/tree/main/packages/react/src/ClearActions) · Verified 1.11.0 (2026-12-02)
 
 Clear/close button component providing a unified close button style. Used for close functionality in Modal, Drawer, AlertBanner, and other components.
 

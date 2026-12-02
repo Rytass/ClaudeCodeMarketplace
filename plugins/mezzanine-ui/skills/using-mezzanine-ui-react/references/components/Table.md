@@ -4,7 +4,7 @@
 >
 > **Storybook**: `Data Display/Table`
 >
-> **Source**: [GitHub Source](https://github.com/Mezzanine-UI/mezzanine/tree/main/packages/react/src/Table)  · Verified 1.10.2 (2026-11-22)
+> **Source**: [GitHub Source](https://github.com/Mezzanine-UI/mezzanine/tree/main/packages/react/src/Table)  · Verified 1.11.0 (2026-12-02)
 
 High-performance data table component supporting virtual scrolling, column resizing, fixed columns, row selection, sorting, expandable rows, drag-and-drop reordering, pinning, toggleable columns, collectable columns, and more.
 
@@ -41,7 +41,7 @@ import type {
 
 `TableProps<T>` is a union type with multiple variants based on `resizable` and `scroll.virtualized` configuration:
 
-- **resizable mode** (`resizable: true`): `columns` must use `TableColumnWithMinWidth<T>[]` (each column requires `minWidth`), `actions` must use `TableActionsWithMinWidth<T>` (`minWidth` required). `columnWidths` / `onColumnWidthsChange` are only available in this mode.
+- **resizable mode** (`resizable: true`): `columns` must use `TableColumnWithMinWidth<T>[]` (each column requires `minWidth`), `actions` must use `TableActionsWithMinWidth<T>` (`minWidth` required). `columnWidths` / `onColumnWidthsChange` / `resizeStrategy` are only available in this mode.
 - **non-resizable mode** (`resizable` omitted or `false`): Uses standard `TableColumn<T>[]` and `TableActions<T>`; `columnWidths` and `onColumnWidthsChange` are typed `never` (passing them is a type error)
 - **virtualized mode** (`scroll.virtualized: true`): `scroll.y` is **required** by the type (`number | string`), `draggable` is typed `never`; `pinnable` is still allowed
 - **draggable and pinnable are mutually exclusive** (outside virtualized mode): Cannot be enabled simultaneously
@@ -69,6 +69,7 @@ import type {
 | `pagination`            | `TablePaginationProps`                      | -        | Pagination config (same as PaginationProps) |
 | `pinnable`              | `TablePinnable<T>`                          | -        | Pin config (mutually exclusive with draggable) |
 | `resizable`             | `boolean`                                   | `false`  | Whether columns are resizable |
+| `resizeStrategy`        | `TableResizeStrategy` (`'preserve-table-width' \| 'grow-table'`) | `'preserve-table-width'` | Added in 1.11.0. Only when `resizable: true` (typed `never` otherwise). How a column drag distributes width; see [Column Resizing](#column-resizing-resizable) |
 | `rowHeightPreset`       | `'base' \| 'condensed' \| 'detailed' \| 'roomy'` | `'base'` | Row height preset    |
 | `rowSelection`          | `TableRowSelection<T>`                      | -        | Row selection config       |
 | `rowState`              | `TableRowState \| ((rowData: T) => TableRowState \| undefined)` | -  | Row-level semantic styling |
@@ -142,6 +143,7 @@ const sortedData = useMemo(() => {
 
 `resizable: true` switches the type to `TableResizableProps<T>`: **every column and `actions` must have `minWidth`** (compile error otherwise). Widths are clamped to each column's `minWidth` / `maxWidth`.
 
+- `resizeStrategy` (1.11.0+, default `'preserve-table-width'`): `'preserve-table-width'` keeps the table's total width — the dragged column borrows from (or gives to) the last column first, then from its right neighbour, stopping at their `minWidth` / `maxWidth`. `'grow-table'` changes only the dragged column, so the table widens or narrows by the drag distance and scrolls horizontally (spreadsheet-style); when no column flexes and the columns are narrower than the container, the last column absorbs the leftover space so other columns do not shift while dragging. `TableResizeStrategy` is exported from `@mezzanine-ui/react` and `@mezzanine-ui/core/table`.
 - Uncontrolled: omit `columnWidths`; the table keeps dragged widths internally. `onColumnWidthsChange` still fires once when a drag ends (mouseup), with the widths of all columns resized so far, and not at all if the drag changed nothing.
 - Controlled: pass `columnWidths` (keyed by column `key`, px). It takes precedence over `column.width`; non-finite or non-positive values are ignored. Pass `{}` to reset every column back to `column.width`.
 
@@ -862,7 +864,7 @@ const columns: TableColumnWithMinWidth<Row>[] = [
 - 每個 column 與 `actions` 都要同時給 `width` 與 `minWidth`（`resizable` 型別強制 `minWidth`），所有欄都給明確寬度，不留無寬度的 flex 欄。
 - 只釘頭尾：識別欄 `fixed: 'start'`、操作欄 `fixed: 'end'`，不釘中間欄。
 - 破壞性操作的 `variant` 用 `destructive-text-link`。
-- `@mezzanine-ui/react` 1.11.0 起可加 `resizeStrategy="grow-table"`：拖曳只加寬被拖的那一欄，表格隨之變寬並水平捲動，不擠壓相鄰欄；1.10.x 沒有此 prop，預設行為是在總寬不變下分配相鄰欄寬。
+- `@mezzanine-ui/react` 1.11.0 起可加 `resizeStrategy="grow-table"`（僅 `resizable` 時可用，預設 `'preserve-table-width'`）：拖曳只加寬被拖的那一欄，表格隨之變寬並水平捲動，不擠壓相鄰欄；1.10.x 沒有此 prop，預設行為是在總寬不變下，先從最後一欄、再從右側相鄰欄借寬度。需要「拖寬不影響其他欄」時 1.11.0 起優先用 `grow-table`（表格寬度會超出容器，由 Table 內層水平捲動）；預設策略仍會擠壓／借用最後一欄與相鄰欄，沒改用 `grow-table` 時維持上方的預留空間作法。
 
 > **Live Examples**: [View in Storybook](https://storybook.mezzanine-ui.org/react/?path=/docs/data-display-table--docs) — 當行為不確定時，Storybook 的互動範例為權威參考。
 

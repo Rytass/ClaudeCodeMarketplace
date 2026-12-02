@@ -4,7 +4,7 @@
 >
 > **Live Examples**: [View in Storybook](https://storybook.mezzanine-ui.org/react/?path=/story/data-entry-datetimerangepicker--playground) — 當行為不確定時，Storybook 的互動範例為權威參考。
 >
-> **Source**: [GitHub Source Code](https://github.com/Mezzanine-UI/mezzanine/tree/main/packages/react/src/DateTimeRangePicker) · Verified 1.10.2 (2026-11-22)
+> **Source**: [GitHub Source Code](https://github.com/Mezzanine-UI/mezzanine/tree/main/packages/react/src/DateTimeRangePicker) · Verified 1.11.0 (2026-12-02)
 
 A date-time range picker that combines two DateTimePickers to select start and end date-times. Must be used with `CalendarContext`. The direction icon switches between `LongTailArrowRightIcon` / `LongTailArrowDownIcon` based on the `direction` prop.
 
@@ -55,6 +55,8 @@ import type {
 | ----------- | ------------------------------------------- | ------- | ------------------------ |
 | `className` | `string`                                    | -       | Outer container CSS class |
 | `direction` | `'row' \| 'column'`                         | `'row'` | Layout direction of the two pickers |
+| `inputLeftProps`  | `DateTimePickerProps['inputLeftProps']` | - | Added in 1.11.0 (earlier versions accepted the key but dropped it). Native `<input>` props for the date input; applied to **both** the from and to pickers, so avoid values that must be unique such as `id` / `name` |
+| `inputRightProps` | `DateTimePickerProps['inputRightProps']` | - | Added in 1.11.0. Same as `inputLeftProps`, for the time input |
 | `onChange`  | `(value: DateTimeRangePickerValue) => void` | -       | Range value change callback |
 | `value`     | `DateTimeRangePickerValue`                  | -       | Selected value (controlled) |
 
@@ -62,7 +64,7 @@ import type {
 
 ### Inherited from DateTimePickerProps (shared by both DateTimePickers)
 
-Only the props listed in the table below are forwarded to both inner `DateTimePicker`s. Every other key of `DateTimePickerProps` (for example `errorMessagesLeft`, `errorMessagesRight`, `validateLeft`, `validateRight`, `inputLeftProps`, `inputRightProps`, `warning`, `style`, `onHover`, `onLeave`, `onCancel`, `onConfirm`) is accepted by the type but is NOT forwarded by `DateTimeRangePicker`, so it has no effect. `prefix`, `defaultValue`, `value` and `onChange` are omitted from the type; `value` / `onChange` are redeclared as the range versions above.
+Only the props listed in the table below are forwarded to both inner `DateTimePicker`s. Every other key of `DateTimePickerProps` (for example `errorMessagesLeft`, `errorMessagesRight`, `validateLeft`, `validateRight`, `warning`, `style`, `onHover`, `onLeave`, `onCancel`, `onConfirm`) is accepted by the type but is NOT forwarded by `DateTimeRangePicker`, so it has no effect. `prefix`, `defaultValue`, `value` and `onChange` are omitted from the type; `value` / `onChange` are redeclared as the range versions above.
 
 | Property               | Type                                           | Default         | Description              |
 | ---------------------- | ---------------------------------------------- | --------------- | ------------------------ |

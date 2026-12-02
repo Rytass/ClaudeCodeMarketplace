@@ -1,12 +1,12 @@
 # Scrollbar Component
 
-> **Export status (1.10.2)**: Source exists at `packages/react/src/Scrollbar` but is **not re-exported from `src/index.ts`**, so `import { Scrollbar } from '@mezzanine-ui/react'` does not work. Import it via the sub-path `@mezzanine-ui/react/Scrollbar` (default export; `ScrollbarProps` as a type export). It is a real, functional component (based on OverlayScrollbars, not deprecated) and is used internally by Dropdown and Cascader panels.
+> **Export status (1.11.0)**: Source exists at `packages/react/src/Scrollbar` but is **not re-exported from `src/index.ts`**, so `import { Scrollbar } from '@mezzanine-ui/react'` does not work. Import it via the sub-path `@mezzanine-ui/react/Scrollbar` (default export; `ScrollbarProps` as a type export). It is a real, functional component (based on OverlayScrollbars, not deprecated) and is used internally by Dropdown and Cascader panels.
 
 > **Category**: Internal (sub-path only)
 >
 > **Storybook**: `Internal/Scrollbar`
 >
-> **Source**: [GitHub Source Code](https://github.com/Mezzanine-UI/mezzanine/tree/main/packages/react/src/Scrollbar) · Verified 1.10.2 (2026-11-22)
+> **Source**: [GitHub Source Code](https://github.com/Mezzanine-UI/mezzanine/tree/main/packages/react/src/Scrollbar) · Verified 1.11.0 (2026-12-02)
 
 Custom scrollbar component providing consistent scrollbar styles across browsers. Based on OverlayScrollbars.
 
@@ -60,7 +60,7 @@ The component uses the following default OverlayScrollbars options:
 }
 ```
 
-> **Note**: `overflow` 與 `scrollbars` 都是可覆寫的預設值，以 key 為單位被 `options` 覆蓋（例如 `options={{ overflow: { x: 'hidden' } }}` 會得到 `{ x: 'hidden', y: 'scroll' }`；`options.scrollbars.autoHide` 覆寫後 `autoHideDelay` 仍保留 600）。舊版文件稱 `overflow` 為強制值，與 1.10.2 原始碼不符。
+> **Note**: `overflow` 與 `scrollbars` 都是可覆寫的預設值，以 key 為單位被 `options` 覆蓋（例如 `options={{ overflow: { x: 'hidden' } }}` 會得到 `{ x: 'hidden', y: 'scroll' }`；`options.scrollbars.autoHide` 覆寫後 `autoHideDelay` 仍保留 600）。舊版文件稱 `overflow` 為強制值，與 1.11.0 原始碼不符。
 
 ---
 

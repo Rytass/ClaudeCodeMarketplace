@@ -4,7 +4,7 @@
 >
 > **Storybook**: `Data Entry/Toggle`
 >
-> **Source**: [GitHub Source Code](https://github.com/Mezzanine-UI/mezzanine/tree/main/packages/react/src/Toggle) · Verified 1.10.2 (2026-11-22)
+> **Source**: [GitHub Source Code](https://github.com/Mezzanine-UI/mezzanine/tree/main/packages/react/src/Toggle) · Verified 1.11.0 (2026-12-02)
 
 > `Switch` is no longer part of the public API; migrate usages to `Toggle` — the API is aligned (checked / defaultChecked / disabled / onChange), with `label`, `supportingText`, and `size` additions.
 

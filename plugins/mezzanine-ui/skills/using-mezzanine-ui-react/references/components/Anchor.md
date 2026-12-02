@@ -4,7 +4,7 @@
 >
 > **Storybook**: `Navigation/Anchor`
 >
-> **Source**: [GitHub Source Code](https://github.com/Mezzanine-UI/mezzanine/tree/main/packages/react/src/Anchor) · Verified 1.10.2 (2026-11-22)
+> **Source**: [GitHub Source Code](https://github.com/Mezzanine-UI/mezzanine/tree/main/packages/react/src/Anchor) · Verified 1.11.0 (2026-12-02)
 
 Anchor navigation component for in-page section navigation with automatic hash tracking.
 

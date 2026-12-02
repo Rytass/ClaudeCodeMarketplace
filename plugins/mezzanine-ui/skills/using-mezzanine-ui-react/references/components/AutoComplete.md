@@ -4,7 +4,7 @@
 >
 > **Live Examples**: [View in Storybook](https://storybook.mezzanine-ui.org/react/?path=/docs/data-entry-autocomplete--docs) — 當行為不確定時，Storybook 的互動範例為權威參考。
 >
-> **Source**: [GitHub Source Code](https://github.com/Mezzanine-UI/mezzanine/tree/main/packages/react/src/AutoComplete) · Verified 1.10.2 (2026-11-22)
+> **Source**: [GitHub Source Code](https://github.com/Mezzanine-UI/mezzanine/tree/main/packages/react/src/AutoComplete) · Verified 1.11.0 (2026-12-02)
 >
 > ⚠️ **大小寫比對**：選項比對預設**不分大小寫**（輸入 `vir` 可找到 `Virginia`），可傳 `caseSensitive` 改為大小寫敏感。
 > 同時 `addable` 模式的重複檢查也改為尊重這個 flag（`isSameOptionName()`），
@@ -68,7 +68,7 @@ type AutoCompleteProps = AutoCompleteSingleProps | AutoCompleteMultipleProps;
 | `open`                       | `boolean`                                              | -                      | Controlled dropdown open state           |
 | `options`                    | `SelectValue[]`                                        | **required**           | Options list                             |
 | `placeholder`                | `string`                                               | `''`                   | Placeholder text                         |
-| `popperOptions`              | `PopperProps['options']`                               | -                      | Declared in the type (renamed from `PopperProps['options']`) but **not read by the implementation** in 1.10.2; has no effect |
+| `popperOptions`              | `PopperProps['options']`                               | -                      | Declared in the type (renamed from `PopperProps['options']`) but **not read by the implementation** in 1.11.0; has no effect |
 | `readOnly`                   | `boolean`                                              | `false`                | Read-only: value stays visible and focusable, but the dropdown never opens and typing, selecting, clearing, tag removal and creation are blocked |
 | `required`                   | `boolean`                                              | `false`                | Whether required                         |
 | `searchDebounceTime`         | `number`                                               | `300`                  | Search debounce time (ms)                |
