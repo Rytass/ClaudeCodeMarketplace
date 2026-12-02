@@ -370,6 +370,15 @@ import { Button, ButtonGroup } from '@mezzanine-ui/react';
 </ButtonGroup>
 ```
 
+#### ❌ icon-only 按鈕只靠 children 當名稱
+icon-only 的 `children` 不會渲染成文字，只成為 hover／focus 的 Tooltip 內容（經 `aria-describedby` 提供，**不是 accessible name**）。
+```tsx
+// ✅ 正確：aria-label 作為 accessible name；不需要 tooltip 就不放 children
+<Button icon={TrashIcon} iconType="icon-only" aria-label="Delete" />
+// 需要 hover 提示時才加 children（tooltip），aria-label 仍保留
+<Button icon={TrashIcon} iconType="icon-only" aria-label="Delete">Delete</Button>
+```
+
 ### 核心要點
 
 1. **一個主按鈕**：每頁面最多一個 `base-primary`，避免視覺競爭

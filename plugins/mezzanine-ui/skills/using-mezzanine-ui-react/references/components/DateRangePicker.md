@@ -323,6 +323,10 @@ function BasicExample() {
 
   `maxRangeScanSteps` is an internal implementation detail, not a public prop of `DateRangePicker`, `DateRangePickerCalendar`, or `RangeCalendar` — it is not re-exported from `@mezzanine-ui/react`.
 
+- **`onChange` 會先送 `undefined`**：已選好完整區間後再點日曆重新選取，第一下（只選起點）會先呼叫 `onChange(undefined)`，第二下才送 `[from, to]`。handler 必須接受 `undefined`，不要把它當錯誤，也不要在此時清掉表單其他狀態。
+- **回傳值是 ISO UTC instant 字串**（同 DatePicker）：取前 10 碼在 UTC+8 會少一天，先轉本地時區再 format。
+- **輸入不完整 blur 會被重設**：只填了一半（或格式無法解析）的日期欄在 blur 時被重設為格式樣板，顯示值看起來被清空。
+
 ---
 
 ## Best Practices

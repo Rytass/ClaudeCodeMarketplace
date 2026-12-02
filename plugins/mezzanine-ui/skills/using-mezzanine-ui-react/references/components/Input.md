@@ -391,6 +391,21 @@ Extends all native div attributes from `NativeElementPropsWithoutKeyAndRef<'div'
    - ❌ 錯誤：`<Input variant="number" />`（沒有 min/max 限制）
    - ✅ 正確：`<Input variant="number" min={0} max={100} step={5} />`
 
+6. **頂層 `onKeyDown`／`onFocus`／`onBlur` 等原生事件沒有綁到 `<input>`**
+   - 原因：Input 只把 `aria-*`／`role` 轉給原生 input，其餘頂層 props 不會展開到 `<input>`。
+   - ❌ 錯誤：`<Input onKeyDown={handleKey} onFocus={handleFocus} />`（靜默無效）
+   - ✅ 正確：`<Input inputProps={{ onKeyDown: handleKey, onFocus: handleFocus }} />`
+
+7. **未指定 `variant` 時 `prefix` 不渲染**
+   - 原因：`variant` 預設為 `base`，只有 `affix`、`measure` 會渲染 `prefix`／`suffix`。
+   - ❌ 錯誤：`<Input prefix={<Icon icon={SearchIcon} />} />`
+   - ✅ 正確：`<Input variant="affix" prefix={...} />`；搜尋框用 `variant="search"`（自帶搜尋圖示與預設可清除）。
+
+8. **`variant="measure"` 的對齊與小數輸入**
+   - 輸入文字預設靠右（內建 inline `textAlign: 'right'`），要靠左需用 `inputProps={{ style: { textAlign: 'left' } }}` 覆寫，class 覆寫無效。
+   - 預設 parser 會把輸入值轉成數字再轉回字串，可編輯時輸入 `1.` 會立刻變成 `1`、`1.0` 變成 `1`，無法逐字輸入小數。需要小數時自備 `parser`／`formatter`（保留尾端小數點與零），或改用 `variant="number"`。
+   - `onChange` 收到的是去除千分位後的字串，不是 number。
+
 ### 實作建議
 
 1. **選擇適當的 variant**：根據用途選擇對應的輸入類型，無效的 variant 組合會導致 TypeScript 編譯錯誤

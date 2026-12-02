@@ -276,6 +276,13 @@ Buttons in children are automatically sorted by variant:
 
 Buttons without a specified variant (i.e., `variant` is `undefined`) are also rendered, treated as `base-primary` for sorting. Only buttons with `destructive-secondary`, `base-secondary`, and `base-primary` (including `undefined`) variants are rendered; other variants are filtered out with a console warning.
 
+### Children / Actions Pitfalls
+
+- **`type="submit"` 無效**：children 與 `actions` 中的 `Button` 會被強制 `type="button"`，無法當表單送出鈕。需要 submit 時，在 `onClick` 內呼叫表單的 `requestSubmit()`（或 react-hook-form 的 `handleSubmit`）。
+- **只有 `base-primary`／`base-secondary`／`destructive-secondary`（含 undefined）會渲染**：`base-text-link`、`base-ghost`、`destructive-primary` 等其他 variant 直接被丟棄（console.warn）。
+- **自訂元件包 `Button` 會被丟棄**：children 以 `child.type === Button` 判斷；`<Fragment>` 會被展開（可用），但 `<MyActionButton />` 這類包裝元件、`<div>` 包裝都不會渲染。把 `Button` 直接放進 children 或 `actions`。
+- **`Dropdown` 當 utilities**：children 必須是 icon-only 的 `Button`。
+
 ---
 
 ## Figma Mapping

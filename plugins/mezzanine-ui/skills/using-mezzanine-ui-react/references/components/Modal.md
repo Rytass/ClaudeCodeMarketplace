@@ -653,6 +653,10 @@ const { Container, defaultOptions } = useModalContainer();
    - ❌ 錯誤：`<Modal size="tight">` 卻放入很多內容
    - ✅ 正確：根據內容量選擇 size：short → narrow → regular → wide
 
+6. **`size="wide"` 內容沒有固有寬度而縮窄**
+   - 原因：`wide` 的寬度是 `max-content`（上限為視窗寬減兩側 spacious padding），內容沒有固有寬度（純文字段落、`width: 100%` 的子元素、Form 欄位）時 Modal 會縮到內容最小寬度。含 `Table` 的內容除外（Table 會回報自身寬度）。
+   - ✅ 正確：內容最外層明確給寬度，例如 `width: min(960px, calc(100vw - 96px))`；需要固定寬度時改用 `narrow`／`regular` 等具名 size。
+
 ### 實作建議
 
 1. **明確的操作意圖**：標題應清楚描述操作

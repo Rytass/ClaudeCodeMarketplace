@@ -45,7 +45,10 @@
 ## Table
 
 - **欄寬**：每欄給符合實際資料長度的預設寬度，盡量不出現 `…`；長 UUID 只顯示前幾碼。
-- **可調欄寬時要開水平捲動並在右側預留空間**（`resizable` + `scroll`），否則一拖寬某欄就會擠壓相鄰欄位。`resizable` 時每個 column 與 `actions` 都必須給 `minWidth`（型別強制）。
+- **可調欄寬時要開水平捲動並在右側預留空間**（`resizable` + `fullWidth`，欄位 `width`＝`minWidth`），否則一拖寬某欄就會擠壓相鄰欄位（1.11.0 起可用 `resizeStrategy="grow-table"`，拖曳只加寬被拖的欄）。`resizable` 時每個 column 與 `actions` 都必須給 `minWidth`（型別強制）。
+- **欄寬總和可能超出容器時要保證水平捲動**：`fullWidth` + 每欄 `width`＝`minWidth`（未設 `fullWidth` 時 table 寬度為 auto，欄位會被壓縮而不是出現捲軸）；需要時外層 CSS 對 table 設 `width: max-content; min-width: 100%`。範例見 [Table.md](components/Table.md) 的「Full Width + Resizable Columns + Pinned Actions」。
+- **無寬度的欄只留最後一欄，且不釘選**：釘選欄一定要有 `width`，否則釘選偏移算錯。
+- **日期與時間欄不換行**：一格只放一個時間值（日期或時間擇一，不把「建立日期＋建立人」或多個時間疊在同一格），說明文字放進欄位標題（例如「建立時間（UTC+8）」）；欄寬給足顯示整個值，文字用 `Typography noWrap`，不要靠 SCSS `white-space`（variant class 預設 `pre-line`，同優先權下會輸）。
 - **釘選只釘頭尾**：識別欄（主鍵、名稱）釘左，操作欄釘右，不釘中間的欄位。重要欄位與操作往前放。
 - **排序用 Table 原生的欄位排序**（column 的 `sortOrder` + `onSort`；Table 不會自己排序資料），實際排序交給後端；金額、日期類欄位通常都需要排序。
 - **資料量大用 `Pagination` 做後端分頁**：總筆數用 Pagination 的 result summary 顯示，提供每頁筆數選擇（`showPageSizeOptions`）。不要在表格上方另寫「共 N 筆」。

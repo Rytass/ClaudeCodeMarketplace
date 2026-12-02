@@ -665,6 +665,15 @@ function UserInfoForm() {
    - ❌ 錯誤：`<FormField layout="vertical" density="tight">`（vertical 會忽略此屬性）
    - ✅ 正確：在 `layout="horizontal"` 或 `"stretch"` 時使用 density
 
+6. **控制項用 `size="sub"` 但外框仍是 main 高度**
+   - 原因：欄位外框（control field slot）的最小高度由 `controlFieldSlotLayout` 決定，預設 `main`；`sub` 尺寸的控制項放進去，外框仍撐成 main 高。
+   - ✅ 正確：`<FormField controlFieldSlotLayout={ControlFieldSlotLayout.SUB}><Input size="sub" /></FormField>`，控制項尺寸與 slot 一致。
+
+7. **`density` 的作用範圍**
+   - `horizontal`：`base` 的標籤寬度為內容寬；`tight`／`narrow`／`wide` 把標籤寬度固定為 160／240／320px，讓多個欄位的標籤欄等寬對齊，輸入區 `max-width` 為 640px。
+   - `stretch`：`tight`／`narrow`／`wide` 限制輸入區 `max-width` 為 240／400／560px。
+   - `vertical` 忽略 `density`。
+
 ### 實作建議
 
 1. **一致地使用 FormField**：所有表單控制項都應透過 FormField 包裝，確保樣式和行為一致

@@ -817,6 +817,53 @@ function AnimatedTable() {
 />
 ```
 
+### Full Width + Resizable Columns + Pinned Actions
+
+後台列表表格的標準組合：撐滿容器、欄寬可調、操作欄釘右、文字型列操作。每欄 `width` 同時作為 `minWidth`，欄寬總和超出容器時水平捲動。
+
+```tsx
+import { Table } from '@mezzanine-ui/react';
+import type { TableColumnWithMinWidth } from '@mezzanine-ui/react';
+
+interface Row {
+  key: string;
+  code: string;
+  name: string;
+  amount: string;
+}
+
+const columns: TableColumnWithMinWidth<Row>[] = [
+  { key: 'code', title: 'Code', dataIndex: 'code', width: 120, minWidth: 120, fixed: 'start' }, // 識別欄釘左
+  { key: 'name', title: 'Name', dataIndex: 'name', width: 240, minWidth: 240 },
+  { key: 'amount', title: 'Amount', dataIndex: 'amount', width: 140, minWidth: 140, align: 'end' },
+];
+
+<Table<Row>
+  size="sub"
+  fullWidth
+  resizable
+  columns={columns}
+  dataSource={rows}
+  emptyProps={{ title: 'No data' }}
+  actions={{
+    title: 'Actions',
+    width: 120,
+    minWidth: 120,
+    fixed: 'end',                 // 操作欄釘右
+    variant: 'base-text-link',    // 文字型列操作
+    render: () => [
+      { name: 'Edit', onClick: (record) => openEdit(record) },
+      { name: 'Delete', variant: 'destructive-text-link', onClick: (record) => confirmDelete(record) },
+    ],
+  }}
+/>;
+```
+
+- 每個 column 與 `actions` 都要同時給 `width` 與 `minWidth`（`resizable` 型別強制 `minWidth`），所有欄都給明確寬度，不留無寬度的 flex 欄。
+- 只釘頭尾：識別欄 `fixed: 'start'`、操作欄 `fixed: 'end'`，不釘中間欄。
+- 破壞性操作的 `variant` 用 `destructive-text-link`。
+- `@mezzanine-ui/react` 1.11.0 起可加 `resizeStrategy="grow-table"`：拖曳只加寬被拖的那一欄，表格隨之變寬並水平捲動，不擠壓相鄰欄；1.10.x 沒有此 prop，預設行為是在總寬不變下分配相鄰欄寬。
+
 > **Live Examples**: [View in Storybook](https://storybook.mezzanine-ui.org/react/?path=/docs/data-display-table--docs) — 當行為不確定時，Storybook 的互動範例為權威參考。
 
 ---
@@ -840,6 +887,10 @@ function AnimatedTable() {
 - **Row-action accessible names**: for an action rendered `iconType="icon-only"`, `TableActionItemButton['name']` is used as the button's `aria-label` (icon-only buttons otherwise render with no visible text, so without this the button had no accessible name). For `TableActionItemDropdown`, `name` is always applied as the trigger button's `aria-label`, since the dropdown trigger is icon-only by default (`DotHorizontalIcon`).
 - **Row-action dropdown menu stays inside the viewport**: the internal `Dropdown` used to render a `type: 'dropdown'` action item sets `shift` in addition to `flip`/`placement`. Row actions sit in the table's last column, so the menu routinely opens against the right edge of the viewport; `flip` only swaps sides along the main axis, so without `shift` the menu could still be clipped. No props changed — this is internal to `TableActionsCell`.
 
+- **欄寬與水平捲動（依原始碼推導）**：`<table>` 為 `table-layout: fixed`，寬度由 `<colgroup>` 的 `width`／`minWidth` 決定，捲動容器為 `contain: inline-size`。未設 `fullWidth` 時 table 寬度為 auto，瀏覽器改走自動版面，欄寬只是建議值，總和超過容器時欄位會被壓縮而不是出現水平捲軸；要保證「欄寬總和超出就水平捲動」，用 `fullWidth` 並讓每欄 `width`＝`minWidth`，需要時再以外層 CSS 對該 table 設 `width: max-content; min-width: 100%`。
+- **無 `width` 的欄（flex 欄）**：寬度為 `(容器寬 − 已指定寬) / 無寬欄數`，並受 `minWidth` 限制；只讓**最後一欄**無寬。
+- **釘選欄一定要給 `width`**：`fixed` 偏移依序取「拖曳後寬度 → `column.width` → 0」累加。釘選欄若沒有 `width`（flex 欄），偏移以 0 計，後面的釘選欄會與它重疊或錯位，所以 flex 欄不能釘選。
+
 ---
 
 ## Best Practices
@@ -854,3 +905,4 @@ function AnimatedTable() {
 8. **virtualized does not support draggable, and requires `scroll.y`**: Drag-and-drop is not available in virtual scrolling mode (`pinnable` is)
 9. **Sorting is per column**: use `column.sortOrder` + `column.onSort` and sort `dataSource` yourself; there is no `sorting` prop
 10. **Pinning does not reorder**: `pinnable.onPinChange` only reports; reorder `dataSource` so pinned rows come first
+11. **Full width + resizable + pinned actions**: see "Full Width + Resizable Columns + Pinned Actions" for the standard combination

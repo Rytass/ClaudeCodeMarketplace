@@ -438,6 +438,9 @@ function ExclusiveAccordion() {
 </Accordion>
 ```
 
+#### ❌ 期待內容撐滿容器寬度或以 size 調整內容寬度
+`AccordionContent` 的 `max-width` 固定為 `--mzn-spacing-size-container-broad`（560px），`size`（`main`／`sub`）只影響標題尺寸，不影響內容寬度。內容超過 560px 時會被截在左側。需要更寬的內容：不要用 Accordion（改用 `Section`），或在 Accordion 的外層 wrapper 覆寫該 token（`--mzn-spacing-size-container-broad`），但該 token 也被其他元件使用，只能設在包住 Accordion 的 wrapper 上。
+
 ### 核心要點
 
 1. **title prop vs 子組件**：簡單用 title，複雜用子組件，勿混用

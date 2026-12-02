@@ -272,3 +272,4 @@ import { Typography } from '@mezzanine-ui/react';
 2. **Avoid manual font settings**: Use Typography to ensure consistency
 3. **Use color tokens**: Use system colors via the `color` prop
 4. **Use ellipsis for long text**: Handle overflow with `ellipsis`
+5. **Prevent wrapping with props, not SCSS**: every variant class sets `white-space: pre-line` (newlines in strings render as line breaks, and text wraps). A SCSS `white-space: nowrap` on the same element has the same specificity as the variant class and loses depending on stylesheet order. Use `noWrap` (no wrap) or `ellipsis` (no wrap + truncate with ellipsis) instead; dates and short labels in table cells should use `noWrap`.

@@ -330,6 +330,10 @@ function BasicDatePicker() {
 
 - **Suffix overlay when clearable**: When `clearable` is true, the clear icon overlays the calendar suffix icon. The calendar icon is hidden while the clear button is visible, providing a cleaner UX.
 
+- **`onChange` 可能收到 `undefined`**：清除按鈕、以及輸入框為空或不完整時按 Enter／點外部關閉，handler 都可能收到 `undefined`（或空字串），要處理 `DateType | undefined` 並用 `if (!value)` 判斷。
+- **回傳值是 ISO UTC instant 字串**：dayjs／moment 轉接器的 `DateType` 為 `toISOString()` 結果。台北時間 12/02 00:00 會是 `2026-12-01T16:00:00.000Z`，**直接取前 10 碼會少一天**。要日期字串請用 date library 轉回本地時區再 `format('YYYY-MM-DD')`（例如 `dayjs(value).format('YYYY-MM-DD')`）。
+- **focus 時顯示值被換成格式樣板**：`value` 字串與 `format` 的遮罩不符時（例如用不同格式字串給值、或傳入非 `format` 對應的字串），focus 會把輸入框重設為樣板（看起來被清空）。給 `value` 時確保能被目前 `format` 解析。
+
 ---
 
 ## Best Practices

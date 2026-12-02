@@ -293,6 +293,10 @@ import ContentHeader from '@mezzanine-ui/react/ContentHeader';
    - ✅ 正確：外層 container 不加水平 padding，下方內容用 wrapper 套 `padding-inline: var(--mzn-spacing-padding-horizontal-spacious)` 對齊
    - 影響：標題文字與下方表格 / 表單左緣會錯開，視覺破裂
 
+7. **PageHeader 內的按鈕無法縮成 `sub`**
+   - ❌ 誤：`<ContentHeader><Button size="sub">…</Button></ContentHeader>`（`size` 被強制成 `main`，只有 console.warn）
+   - ✅ 正確：接受 main 尺寸；要 sub 尺寸的 header 用 `Section` 的 `contentHeader`（強制 sub）。`type="submit"` 同樣被覆寫成 `button`，見 [ContentHeader](ContentHeader.md)。
+
 ### 核心建議 (Core Recommendations)
 
 1. **必須包含 ContentHeader**：PageHeader 必須包含一個 `ContentHeader`
