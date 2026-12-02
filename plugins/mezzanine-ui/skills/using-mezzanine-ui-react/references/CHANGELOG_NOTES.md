@@ -194,3 +194,15 @@
 > **注意**：`packages/react/CHANGELOG.md` 的 `1.0.0` release 區塊**只有 Bug Fixes、沒有 Features**。
 > 上表這些 API 變更是 `0.x` → `1.0.0` 整段 canary / rc 期間的累積結果，**不是 1.0.0 這個 release 當下發生的**。
 > 判斷某個 prop 現在到底存不存在時，**以各元件的 `references/components/*.md` 為準**（那些由 sync workflow 逐版對照 TypeScript 原始碼產生），不要以本節的歷史敘事為準。
+
+---
+
+## 已修正的常見問題（以 1.10.2 原始碼核實）
+
+舊版本的下列問題在 1.10.2 已不存在，不需要 workaround：
+
+| 元件 | 修正版本 | 內容 |
+| ---- | -------- | ---- |
+| `Table` | 1.10.0 | `loading` 骨架列不再是只有 key 的假資料列：不帶 record，`column.render`、`rowExpandable`、`rowState` 等回呼在 loading 時不會被呼叫，`render` 不必再防欄位不存在 |
+| `DatePicker`／`DateRangePicker`／`TimePicker` 等 Picker | 1.10.0 | 快速連續輸入時游標位置競態（#518）：下一個按鍵到達前先還原游標，不再吃字或跳位 |
+| `ContentHeader` | 1.10.2 已核實 | `<></>` Fragment 內的 `Button` 會被展開並正常渲染；被丟棄的是自訂元件包裝的 `Button` 與非白名單 variant，見 [CHILDREN_VALIDATION.md](CHILDREN_VALIDATION.md) |
