@@ -410,3 +410,7 @@ readonly actions: TableActions = {
 - `TableExpandable.template` uses `$implicit` binding — declare `let-record` in your `ng-template`.
 - `draggable.fixedRowKeys` pins specific rows to prevent reordering (e.g., totals rows).
 - `actions.render` receives `(record, index)` and must return `readonly TableActionItem[]`.
+- **欄寬與水平捲動（依 rc.26 原始碼推導，未實測）**：`<table>` 為 `table-layout: fixed`，寬度由 `<colgroup>` 的 `width`／`min-width` 決定，外層捲動容器為 `contain: inline-size`（`core/src/table/_table-styles.scss`）。`[fullWidth]="false"`（預設）時 `<table>` 不設寬度（`table.component.ts` 的 `[style.width]` 為 `null`），瀏覽器改走自動版面，欄寬只是建議值。欄寬總和可能超出容器時請在瀏覽器實測是否出現水平捲軸；需要保證捲動時，外層 CSS 對該 table 設 `width: max-content; min-width: 100%`。
+- **無 `width` 的欄（flex 欄）**：寬度為（容器寬 − 已指定寬）/ 無寬欄數，並受 `minWidth` 限制；只讓**最後一欄**無寬。
+- **釘選欄一定要給 `width` 或 `minWidth`**：`fixed` 偏移依序取「拖曳後寬度 → `column.width` → `column.minWidth` → 0」累加（`getColumnRenderedWidth`）。三者皆無的欄偏移以 0 計，後面的釘選欄會與它重疊或錯位，所以 flex 欄不能釘選。
+- **日期與時間欄不換行**：一格只放一個時間值，說明（如時區）放進欄位標題，欄寬給足顯示整個值。預設 `ellipsis: true` 時過窄會被截成 `…` 而不是換行；自訂 cell 內用 `mznTypography` 時要加 `[noWrap]="true"`（variant class 預設 `white-space: pre-line`，見 [Typography](Typography.md)）。

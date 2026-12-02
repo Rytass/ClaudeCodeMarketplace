@@ -150,3 +150,4 @@ export class StatusBadgeComponent {
 - `ellipsis` 需要搭配外部容器的 `max-width` 和 `display: block`（或 `inline-block`）才能正常截斷，否則 `overflow: hidden` 沒有觸發條件。
 - 不同於 React `<Typography component="h1">` 使用 `component` prop 決定 DOM 標籤，Angular 版直接將 directive 套用在正確語意標籤上（`<h1 mznTypography>`）。
 - `TypographySemanticType` 從 `@mezzanine-ui/system/typography` 匯出，涵蓋所有設計系統定義的語意類型。
+- **variant class 預設 `white-space: pre-line`**：字串內的換行會顯示成斷行，文字也會換行（`core/src/typography/_typography-styles.scss`）。要禁止換行用 `[noWrap]="true"`，要單行截斷用 `[ellipsis]="true"`；表格內日期與短標籤用 `[noWrap]`。元件 SCSS 的 `white-space: nowrap` 因 Angular 的 `[_ngcontent-*]` 屬性選擇器提高優先權通常贏得過，但全域樣式或 `ViewEncapsulation.None` 與 variant class 同優先權，勝負取決於載入順序，不要依賴。

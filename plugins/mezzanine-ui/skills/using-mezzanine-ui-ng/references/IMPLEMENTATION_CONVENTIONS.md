@@ -46,6 +46,8 @@
 
 - **欄寬**：每欄給符合實際資料長度的預設 `width`，盡量不出現 `…`；長 UUID 只顯示前幾碼。
 - **可調欄寬（`[resizable]="true"`）時每欄都要給 `minWidth`，且不要開 `fullWidth`**：表格寬度由欄寬加總決定，超出時外層自動水平捲動、右側保留空間，否則一拖寬某欄就會擠壓相鄰欄位。ng 的 `scroll` 只有垂直的 `y`，沒有水平設定。要記住使用者調過的寬度，用 `[columnWidths]` + `(columnWidthsChange)` 受控，並把 record 放在 signal／欄位上，不要寫 inline 物件。
+- **無寬度的欄只留最後一欄，且不釘選**：釘選欄一定要有 `width` 或 `minWidth`，否則釘選偏移算成 0 而錯位。
+- **日期與時間欄不換行**：一格只放一個時間值（日期或時間擇一，不把「建立日期＋建立人」疊在同一格），說明文字放進欄位標題（例如「建立時間（UTC+8）」）；欄寬給足顯示整個值，預設 `ellipsis` 過窄會變成 `…`；自訂 cell 內的文字用 `mznTypography` 的 `[noWrap]`，不要靠 SCSS `white-space`。
 - **釘選只釘頭尾**：識別欄（主鍵、名稱）用欄位的 `fixed: 'start'` 釘左，操作欄（`actions` 的 `fixed: 'end'`）釘右，不釘中間的欄位。重要欄位與操作往前放。注意 ng 的 `[pinnable]` 是「列釘選到頂端」，不是欄位釘選，不要誤用。
 - **排序用 Table 原生的欄位排序**：欄位設 `sortOrder: null` 才會出現排序控制（`undefined` 代表不可排序），以 `(sortChange)` 取得 `{ key, order }`，實際排序交給後端；金額、日期類欄位通常都需要排序。
 - **資料量大用 Table 的 `pagination` input 做後端分頁**：總筆數用 `renderResultSummary`（`(from, to, total) => string`）顯示，並設 `showPageSizeOptions: true` 搭配 `pageSizeOptions` 提供每頁筆數選擇；頁碼與筆數變更用 `onChange`／`onPageSizeChange`。不要在表格上方另寫「共 N 筆」。獨立使用 `mznPagination` 時對應 `[renderResultSummary]`、`[showPageSizeOptions]`、`(pageChanged)`、`(pageSizeChanged)`。
