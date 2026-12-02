@@ -1,7 +1,7 @@
 {
   "_meta": {
-    "version": "1.10.2",
-    "generatedAt": "2026-11-22",
+    "version": "1.11.0",
+    "generatedAt": "2026-12-02",
     "description": "TypeScript props API index for Mezzanine UI v2"
   },
   "Accordion": {
@@ -2273,6 +2273,14 @@
       },
       "hourStep": {
         "type": "number",
+        "required": false
+      },
+      "inputLeftProps": {
+        "type": "DateTimePickerProps['inputLeftProps']",
+        "required": false
+      },
+      "inputRightProps": {
+        "type": "DateTimePickerProps['inputRightProps']",
         "required": false
       },
       "isDateDisabled": {
@@ -5624,7 +5632,7 @@
     "extends": [],
     "sourceFile": "packages/react/src/Switch/Switch.tsx",
     "deprecated": true,
-    "deprecationReason": "Removed. Component no longer exists in @mezzanine-ui/react 1.10.2; use Toggle."
+    "deprecationReason": "Removed. Component no longer exists in @mezzanine-ui/react 1.11.0; use Toggle."
   },
   "Skeleton": {
     "props": {
@@ -5996,6 +6004,11 @@
         "type": "boolean",
         "required": false,
         "default": "false"
+      },
+      "resizeStrategy": {
+        "type": "TableResizeStrategy ('preserve-table-width' | 'grow-table')",
+        "required": false,
+        "default": "'preserve-table-width'"
       },
       "rowHeightPreset": {
         "type": "'base' | 'condensed' | 'detailed' | 'roomy'",

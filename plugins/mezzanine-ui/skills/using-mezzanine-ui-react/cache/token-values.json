@@ -1,6 +1,6 @@
 {
-  "version": "1.10.2",
-  "lastUpdated": "2026-11-22T00:00:00Z",
+  "version": "1.11.0",
+  "lastUpdated": "2026-12-02T00:00:00Z",
   "source": "packages/system/src SCSS maps (spacing/_semantic.scss, spacing/_primitives.scss, radius/_radius.scss); palette and typography typings",
   "colors": {
     "primitives": {
