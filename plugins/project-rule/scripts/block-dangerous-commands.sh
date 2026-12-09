@@ -3,6 +3,10 @@ set -euo pipefail
 
 # Block dangerous shell commands
 # Event: PreToolUse | Matcher: Bash | Action: BLOCK
+#
+# Rules live in check-dangerous-command.py (see its docstring). Local cleanup
+# is allowed on purpose: rm -r of nested paths such as temp, build and worktree
+# dirs, and DROP DATABASE/SCHEMA on 127.0.0.1, localhost or a Unix socket.
 
 source "$(dirname "$0")/_lib.sh"
 
@@ -13,7 +17,13 @@ if [ -z "$COMMAND" ]; then
   exit 0
 fi
 
-# Check for dangerous patterns
+if [ "$HOOK_JSON_TOOL" = "python3" ]; then
+  printf '%s' "$COMMAND" | python3 "$(dirname "$0")/check-dangerous-command.py" "$(hook_field cwd)"
+  exit $?
+fi
+
+# jq-only machines: no python3 for the precise rules, fall back to the strict
+# patterns. These also block local rm -r of absolute paths and local DROP DATABASE.
 DANGEROUS_PATTERNS=(
   'rm\s+-r[fe]*\s+/'
   'rm\s+-[fe]*r[fe]*\s+/'
@@ -21,7 +31,6 @@ DANGEROUS_PATTERNS=(
   'DROP\s+SCHEMA'
   'git\s+push\s+.*--force\s+.*\b(main|master)\b'
   'git\s+push\s+.*-f\s+.*\b(main|master)\b'
-  'git\s+push\s+--force\s+origin\s+(main|master)'
   'chmod\s+-R\s+777\s+/'
   ':\(\)\s*\{\s*:\|:\s*&\s*\}\s*;'
   'mkfs\.'
