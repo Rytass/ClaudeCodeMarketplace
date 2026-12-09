@@ -10,8 +10,9 @@ Scope: block what cannot be undone and is never part of normal local work.
 - DROP DATABASE/SCHEMA against a non-local or unknown database host: a host in
   a variable, a wrapper script or function whose target is not visible here,
   PGHOST/PGSERVICE pointing elsewhere (fails closed)
-- rm -r whose target cannot be resolved: .., ~user, $(...), backticks, a bare
-  $VAR not assigned in the same command
+- rm -r whose target cannot be resolved: ~user, $(...), backticks, a bare
+  $VAR not assigned earlier in the command, .. with an unknown working dir;
+  relative targets are resolved against the hook cwd and any literal cd
 - data piped or fed by heredoc into a shell or SQL client is checked as such
 - force push to main/master
 - chmod -R 777 /, fork bomb, mkfs, raw writes to disk devices
@@ -23,9 +24,10 @@ fed to a shell, ssh/kubectl/docker or a SQL client are checked as commands.
 """
 import os
 import re
+import shlex
 import subprocess
 import sys
-from typing import Iterator, List, Optional, Tuple
+from typing import Dict, Iterator, List, Optional, Tuple
 
 HOME = os.path.expanduser("~").rstrip("/")
 
@@ -145,21 +147,88 @@ def first_word(segment: str) -> str:
     return os.path.basename(word) if "/" in word and not word.startswith("$") else word
 
 
-ASSIGNMENT = re.compile(r"(?:^|[\s;&|(])([A-Za-z_][A-Za-z0-9_]*)=(\"[^\"]*\"|'[^']*'|[^\s;&|]+)")
+ASSIGNMENT_WORD = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)=(.*)$", re.S)
+LEADING_ASSIGNMENT = re.compile(r"^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)=")
 FUNCTION = re.compile(r"(?:^|[\s;&|])([A-Za-z_][A-Za-z0-9_]*)\s*\(\)\s*\{([^}]*)\}")
+VAR_REF = re.compile(r"\$\{?([A-Za-z_][A-Za-z0-9_]*)\}?")
+BARE_VAR = re.compile(r"\$\{?([A-Za-z_][A-Za-z0-9_]*)\}?")
+MKTEMP = re.compile(r"\$\(mktemp\b[^)]*\)")
+UNKNOWN = "\x00unknown"
+# Set by the harness or the OS and never empty in practice.
+KNOWN_ENV_PREFIXES = {"TMPDIR", "CLAUDE_JOB_DIR", "CLAUDE_PROJECT_DIR", "PWD", "HOME"}
 
 
-def resolve_aliases(segment: str, command: str) -> str:
-    """Expand $VAR or a shell function used as the command word, when defined in the command."""
-    word = first_word(segment)
-    variables = {m.group(1): m.group(2).strip("'\"") for m in ASSIGNMENT.finditer(command)}
-    functions = {m.group(1): m.group(2).strip().rstrip(";") for m in FUNCTION.finditer(command)}
-    var = re.fullmatch(r"\$\{?([A-Za-z_][A-Za-z0-9_]*)\}?", word)
-    if var and var.group(1) in variables:
-        return segment.replace(word, variables[var.group(1)], 1)
-    if word in functions:
-        return segment.replace(word, functions[word], 1)
-    return segment
+def shell_words(segment: str) -> List[str]:
+    try:
+        return shlex.split(segment, posix=True)
+    except ValueError:
+        return segment.split()
+
+
+class Context:
+    """What earlier segments of the command established: variables and the cwd."""
+
+    def __init__(self, cwd: str, functions: Dict[str, str]) -> None:
+        self.variables: Dict[str, str] = {"HOME": HOME}
+        self.cwd = os.path.normpath(cwd) if cwd.startswith("/") else ""  # "" = unknown
+        self.functions = functions
+
+    def expand(self, text: str) -> str:
+        """Substitute variables that hold a known literal value; leave the rest."""
+        def sub(m: "re.Match[str]") -> str:
+            value = self.variables.get(m.group(1), UNKNOWN)
+            return m.group(0) if value == UNKNOWN else value
+        return VAR_REF.sub(sub, text)
+
+    def literal(self, value: str) -> str:
+        expanded = self.expand(value)
+        if "`" in expanded or "$(" in expanded:
+            return UNKNOWN
+        refs = list(VAR_REF.finditer(expanded))
+        if not refs:
+            return expanded
+        # Keep $TMPDIR/x and the like: a known, non-empty prefix
+        if len(refs) == 1 and refs[0].start() == 0 and refs[0].group(1) in KNOWN_ENV_PREFIXES:
+            return expanded
+        return UNKNOWN
+
+    def observe(self, segment: str) -> None:
+        """Record plain assignments (X=..., export X=...) and literal cd."""
+        words = shell_words(MKTEMP.sub("/tmp/mktemp", segment))
+        if words[:1] == ["export"]:
+            words = words[1:]
+        lead = LEADING_ASSIGNMENT.match(segment)
+        if words and all(ASSIGNMENT_WORD.match(w) for w in words):
+            for w in words:
+                name, value = ASSIGNMENT_WORD.match(w).groups()  # type: ignore[union-attr]
+                self.variables[name] = self.literal(value)
+        elif lead and ("$(" in segment or "`" in segment):
+            self.variables[lead.group(1)] = UNKNOWN
+        elif len(words) >= 3 and words[0] == "for" and words[2] == "in":
+            items = [w.rstrip(";") for w in words[3:] if w.rstrip(";") and w not in ("do", ";")]
+            items = items[: items.index("do")] if "do" in items else items
+            literal = [self.literal(i) for i in items]
+            plain = items and all(v != UNKNOWN and not re.search(r"://|=|[*?]", v) for v in literal)
+            self.variables[words[1]] = literal[0] if plain else UNKNOWN
+        elif words and words[0] == "cd":
+            target = self.literal(words[1]) if len(words) > 1 else HOME
+            target = re.sub(r"^~(?=/|$)", HOME, target)
+            if target == UNKNOWN or target == "-":
+                self.cwd = ""
+            elif target.startswith("/"):
+                self.cwd = os.path.normpath(target)
+            else:
+                self.cwd = os.path.normpath(os.path.join(self.cwd, target)) if self.cwd else ""
+
+    def resolve_target(self, target: str) -> str:
+        path = self.expand(target)
+        if path.startswith(("/", "~", "$")):
+            return path
+        return os.path.join(self.cwd, path) if self.cwd else path
+
+
+def functions_in(command: str) -> Dict[str, str]:
+    return {m.group(1): m.group(2).strip() for m in FUNCTION.finditer(command)}
 
 
 def normalize_path(raw: str) -> str:
@@ -181,8 +250,15 @@ def is_dangerous_rm_target(raw: str) -> bool:
         return True
     if re.fullmatch(r"\$\{?[A-Za-z_][A-Za-z0-9_]*\}?", path):
         return True
+    unresolved = BARE_VAR.match(path)
+    if unresolved and path.startswith("$"):
+        # $VAR/x with VAR unknown: if VAR is empty this is /x
+        if unresolved.group(1) in KNOWN_ENV_PREFIXES:
+            return False
+        rest = [p for p in path[unresolved.end():].split("/") if p and p != "."]
+        return len(rest) <= 1 or ".." in rest
     if not path.startswith("/"):
-        return False
+        return ".." in path.split("/")  # relative to an unknown working dir
     # /$VAR with VAR unset collapses to /
     if re.match(r"^/\$", path):
         return True
@@ -201,20 +277,7 @@ def is_dangerous_rm_target(raw: str) -> bool:
 RM_CALL = re.compile(r"(?:^|[\s;&|(`'\"/\\])['\"]?rm['\"]?\s+([^;&|)`\n]*)")
 
 
-def resolve_var(target: str, command: str) -> str:
-    m = re.fullmatch(r"\$\{?([A-Za-z_][A-Za-z0-9_]*)\}?(/.*)?", target)
-    if not m:
-        return target
-    values = [a.group(2).strip("'\"") for a in ASSIGNMENT.finditer(command) if a.group(1) == m.group(1)]
-    if not values:
-        return target
-    value = values[-1]
-    if value.startswith("$(mktemp"):
-        value = "/tmp/mktemp"
-    return value + (m.group(2) or "")
-
-
-def rm_problems(text: str, remote: bool, command: str = "") -> Iterator[str]:
+def rm_problems(text: str, remote: bool, ctx: "Context") -> Iterator[str]:
     for m in RM_CALL.finditer(text):
         if text[m.end() : m.end() + 1] == "`":
             yield "rm -r on a command-substitution target"
@@ -237,19 +300,20 @@ def rm_problems(text: str, remote: bool, command: str = "") -> Iterator[str]:
                 yield "rm -r on a remote machine: " + " ".join(unsafe)
             continue
         for t in targets:
-            if is_dangerous_rm_target(resolve_var(t, command or text)):
-                yield "rm -r on a top-level, home or system path: " + t
+            if is_dangerous_rm_target(ctx.resolve_target(t)):
+                yield "rm -r on a top-level, home or system path, or an unresolvable target: " + t
 
 
 HOST_FLAG = re.compile(r"(?:^|\s)(?:-h|--host|-S|-H)(?:\s+|=)['\"]?([^\s'\",;-][^\s'\",;]*)")
 URL_HOST = re.compile(r"://(?:[^@/\s'\"]*@)?(\[[^\]]+\]|[^:/\s'\"?]+)")
 
 
-def hosts_in(segment: str, command: str) -> List[str]:
+def hosts_in(segment: str, ctx: "Context") -> List[str]:
     hosts = [m.group(1) for m in HOST_FLAG.finditer(segment)]
     hosts += [m.group(1).strip("[]") for m in URL_HOST.finditer(segment)]
-    env = re.findall(r"\bPGHOST=['\"]?([^\s'\";]+)", command)
-    return hosts + env
+    hosts += re.findall(r"\bPGHOST=['\"]?([^\s'\";]+)", segment)
+    exported = ctx.variables.get("PGHOST")
+    return hosts + ([exported] if exported else [])
 
 
 SQL_CLIENT_WORDS = re.compile(r"\b(psql|mysql|mariadb|sqlcmd|sqlite3|pgrytass)\b")
@@ -260,16 +324,50 @@ VARIABLE_TARGET = re.compile(
 LOCAL_RUNNERS = {"psql", "mysql", "mariadb", "sqlcmd", "sqlite3", "docker", "dropdb"}
 
 
-def drop_problems(segment: str, command: str, remote: bool) -> Iterator[str]:
+def resolve_alias(segment: str, ctx: "Context") -> Tuple[str, bool, Optional[str]]:
+    """Expand a $VAR or function used as the command word.
+
+    Returns (segment, aliased, problem). An alias that is not a single plain
+    command (unknown value, several commands) is a problem: its target is unknown.
+    """
+    word = first_word(segment)
+    var = re.fullmatch(r"\$\{?([A-Za-z_][A-Za-z0-9_]*)\}?", word)
+    if var:
+        value = ctx.variables.get(var.group(1), UNKNOWN)
+        if value == UNKNOWN or re.search(r"[;&|\n`]|\$\(", value):
+            return segment, True, "a command held in " + word
+        return segment.replace(word, value, 1), True, None
+    if word in ctx.functions:
+        body = ctx.functions[word]
+        if len(split_segments(body)) != 1:
+            return segment, True, "shell function " + word + " running several commands"
+        return segment.replace(word, body.rstrip(";").strip(), 1), True, None
+    return segment, False, None
+
+
+def drop_problems(segment: str, ctx: "Context", remote: bool) -> Iterator[str]:
     if not re.search(r"\bDROP\s+(DATABASE|SCHEMA)\b", segment, re.I):
         return
-    segment = resolve_aliases(segment, command)
-    if first_word(segment) in TEXT_TOOLS:
+    segment, aliased, alias_problem = resolve_alias(segment, ctx)
+    if alias_problem:
+        yield "DROP DATABASE/SCHEMA through " + alias_problem
+        return
+    word = os.path.basename(first_word(ctx.expand(segment)))
+    if word in TEXT_TOOLS:
+        if aliased:
+            yield "DROP DATABASE/SCHEMA through an alias of " + word
         return
     if remote:
         yield "DROP DATABASE/SCHEMA on a remote machine"
         return
-    hosts = hosts_in(segment, command)
+    if word not in LOCAL_RUNNERS:
+        yield "DROP DATABASE/SCHEMA through an unknown command: " + word
+        return
+    expanded = ctx.expand(segment)
+    if VARIABLE_TARGET.search(expanded):
+        yield "DROP DATABASE/SCHEMA against a connection target held in a variable"
+        return
+    hosts = hosts_in(expanded, ctx)
     for host in hosts:
         h = host.split(":")[0] if host.count(":") == 1 else host
         if h.startswith("/"):
@@ -279,16 +377,12 @@ def drop_problems(segment: str, command: str, remote: bool) -> Iterator[str]:
             return
     if hosts:
         return
-    # No explicit host: allowed only for a known client on its default local socket.
+    # No explicit host: the client uses its environment or the default local socket.
     pghost = os.environ.get("PGHOST", "")
-    if VARIABLE_TARGET.search(segment):
-        yield "DROP DATABASE/SCHEMA against a host held in a variable"
-    elif first_word(segment) not in LOCAL_RUNNERS:
-        yield "DROP DATABASE/SCHEMA through an unknown command: " + first_word(segment)
-    elif pghost and pghost not in LOCAL_HOSTS and not pghost.startswith("/"):
+    if pghost and pghost not in LOCAL_HOSTS and not pghost.startswith("/"):
         yield "DROP DATABASE/SCHEMA with PGHOST set to " + pghost
-    elif os.environ.get("PGSERVICE"):
-        yield "DROP DATABASE/SCHEMA through PGSERVICE " + os.environ["PGSERVICE"]
+    elif os.environ.get("PGSERVICE") or re.search(r"\bservice=", expanded):
+        yield "DROP DATABASE/SCHEMA through a PG service definition"
 
 
 def current_branch(cwd: str) -> str:
@@ -347,25 +441,25 @@ def consumers(pipeline: str) -> Tuple[bool, bool, bool, str]:
     return shell, bool(sql_stage), remote, sql_stage
 
 
-def heredoc_problems(heredocs: List[Tuple[str, str]], command: str, cwd: str, depth: int) -> List[str]:
+def heredoc_problems(heredocs: List[Tuple[str, str]], ctx: "Context", cwd: str, depth: int) -> List[str]:
     found: List[str] = []
     for header, body in heredocs:
         pipeline = next((pl for pl in split_segments(header, pipes=False) if "<<" in pl), header)
         shell, sql, remote, sql_stage = consumers(pipeline)
         shell = shell or first_word(pipeline) in SHELL_RUNNERS or remote
         if sql:
-            found += list(drop_problems(sql_stage + " " + body.replace("\n", " "), command, remote))
+            found += list(drop_problems(sql_stage + " " + body.replace("\n", " "), ctx, remote))
         elif first_word(pipeline) in SQL_CLIENTS or SQL_CLIENT_WORDS.search(pipeline):
-            found += list(drop_problems(pipeline + " " + body.replace("\n", " "), command, remote))
+            found += list(drop_problems(pipeline + " " + body.replace("\n", " "), ctx, remote))
         if shell:
             found += [
                 ("remote: " if remote else "") + p
-                for p in problems(body, cwd, depth + 1, force_remote=remote)
+                for p in problems(body, "" if remote else ctx.cwd, depth + 1, force_remote=remote)
             ]
     return found
 
 
-def pipeline_problems(pipeline: str, command: str, force_remote: bool) -> List[str]:
+def pipeline_problems(pipeline: str, ctx: "Context", force_remote: bool) -> List[str]:
     """Data piped into a shell or SQL client is checked as commands or SQL."""
     if len(split_segments(pipeline)) < 2:
         return []
@@ -373,24 +467,26 @@ def pipeline_problems(pipeline: str, command: str, force_remote: bool) -> List[s
     remote = remote or force_remote
     found: List[str] = []
     if shell:
-        found += list(rm_problems(pipeline, remote, command))
+        found += list(rm_problems(pipeline, remote, ctx))
     if sql:
-        found += list(drop_problems(sql_stage + " " + pipeline, command, remote))
+        found += list(drop_problems(sql_stage + " " + pipeline, ctx, remote))
     return found
 
 
 def problems(command: str, cwd: str, depth: int = 0, force_remote: bool = False) -> List[str]:
     text, heredocs = split_heredocs(command)
+    ctx = Context(cwd, functions_in(text))
     found: List[str] = []
     for pipeline in split_segments(text, pipes=False):
-        found += pipeline_problems(pipeline, text, force_remote)
+        found += pipeline_problems(pipeline, ctx, force_remote)
         for segment in split_segments(pipeline):
             remote = force_remote or bool(REMOTE_MARKERS.search(segment))
-            found += list(rm_problems(segment, remote, text))
-            found += list(drop_problems(segment, text, remote))
+            found += list(rm_problems(segment, remote, ctx))
+            found += list(drop_problems(segment, ctx, remote))
             found += list(push_problems(segment, cwd))
+            ctx.observe(segment)
     if depth < 3:
-        found += heredoc_problems(heredocs, text, cwd, depth)
+        found += heredoc_problems(heredocs, ctx, cwd, depth)
     # Unambiguous patterns are checked on the raw command, heredoc bodies included.
     found += [label for pattern, label in OTHER_PATTERNS if re.search(pattern, command)]
     return found
