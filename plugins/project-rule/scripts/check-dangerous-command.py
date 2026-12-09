@@ -58,7 +58,7 @@ LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1", "0.0.0.0", "host.docker.internal
 
 SYSTEM_PREFIXES = (
     "/System", "/usr", "/bin", "/sbin", "/etc", "/private/etc", "/private/var/db",
-    "/Library",
+    "/Library", "/var", "/private/var",
 )
 
 # Home-level entries that are scratch by name: ~/.foo-tmp, ~/tmp-x, ~/run.log
@@ -169,8 +169,15 @@ class Context:
     """What earlier segments of the command established: variables and the cwd."""
 
     def __init__(self, cwd: str, functions: Dict[str, str]) -> None:
-        self.variables: Dict[str, str] = {"HOME": HOME}
         self.cwd = os.path.normpath(cwd) if cwd.startswith("/") else ""  # "" = unknown
+        # Known environment prefixes expand to their real value, never trusted blindly
+        self.variables: Dict[str, str] = {
+            name: os.environ[name].rstrip("/") or "/"
+            for name in KNOWN_ENV_PREFIXES if os.environ.get(name, "").startswith("/")
+        }
+        self.variables["HOME"] = HOME
+        self.variables["PWD"] = self.cwd or UNKNOWN
+        self.loop_values: Dict[str, List[str]] = {}
         self.functions = functions
 
     def expand(self, text: str) -> str:
@@ -208,19 +215,49 @@ class Context:
             items = [w.rstrip(";") for w in words[3:] if w.rstrip(";") and w not in ("do", ";")]
             items = items[: items.index("do")] if "do" in items else items
             literal = [self.literal(i) for i in items]
-            plain = items and all(v != UNKNOWN and not re.search(r"://|=|[*?]", v) for v in literal)
+            plain = bool(items) and all(v != UNKNOWN and not re.search(r"://|=|[*?]", v) for v in literal)
+            # Every item is checked by rm (resolve_targets); DB names only need to be plain
             self.variables[words[1]] = literal[0] if plain else UNKNOWN
+            self.loop_values[words[1]] = literal if plain else []
+        elif words[:1] in (["pushd"], ["popd"]) or words[:2] in (["builtin", "cd"], ["command", "cd"]):
+            self.set_cwd("")
         elif words and words[0] == "cd":
-            target = self.literal(words[1]) if len(words) > 1 else HOME
-            target = re.sub(r"^~(?=/|$)", HOME, target)
-            if target == UNKNOWN or target == "-":
-                self.cwd = ""
-            elif target.startswith("/"):
-                self.cwd = os.path.normpath(target)
-            else:
-                self.cwd = os.path.normpath(os.path.join(self.cwd, target)) if self.cwd else ""
+            self.set_cwd(self.cd_target(words[1:]))
 
-    def resolve_target(self, target: str) -> str:
+    def cd_target(self, args: List[str]) -> str:
+        """Where cd lands, or "" when that is not certain (options, ~user, missing dir)."""
+        if not args:
+            return HOME
+        if len(args) > 1 or args[0].startswith("-"):
+            return ""
+        target = self.literal(args[0])
+        if target == UNKNOWN or re.match(r"^~[^/]", target):
+            return ""
+        target = re.sub(r"^~(?=/|$)", HOME, target)
+        if not target.startswith("/"):
+            if not self.cwd:
+                return ""
+            target = os.path.join(self.cwd, target)
+        target = os.path.normpath(target)
+        # cd to a directory that does not exist fails and leaves the cwd unchanged
+        return target if os.path.isdir(target) else ""
+
+    def set_cwd(self, cwd: str) -> None:
+        self.cwd = cwd
+        self.variables["PWD"] = cwd or UNKNOWN
+
+    def resolve_targets(self, target: str) -> List[str]:
+        """Every path the target can be: one per value of a for-loop variable."""
+        loops = [n for n in (m.group(1) for m in VAR_REF.finditer(target)) if self.loop_values.get(n)]
+        candidates = [target]
+        for name in loops:
+            candidates = [
+                VAR_REF.sub(lambda m, v=v: v if m.group(1) == name else m.group(0), c)
+                for c in candidates for v in self.loop_values[name]
+            ]
+        return [self.resolve_one(c) for c in candidates]
+
+    def resolve_one(self, target: str) -> str:
         path = self.expand(target)
         if path.startswith(("/", "~", "$")):
             return path
@@ -253,10 +290,11 @@ def is_dangerous_rm_target(raw: str) -> bool:
     unresolved = BARE_VAR.match(path)
     if unresolved and path.startswith("$"):
         # $VAR/x with VAR unknown: if VAR is empty this is /x
-        if unresolved.group(1) in KNOWN_ENV_PREFIXES:
-            return False
         rest = [p for p in path[unresolved.end():].split("/") if p and p != "."]
-        return len(rest) <= 1 or ".." in rest
+        if ".." in rest:
+            return True
+        # A known prefix missing from this environment: not empty, but not resolvable either
+        return len(rest) <= 1 and unresolved.group(1) not in KNOWN_ENV_PREFIXES
     if not path.startswith("/"):
         return ".." in path.split("/")  # relative to an unknown working dir
     # /$VAR with VAR unset collapses to /
@@ -300,7 +338,7 @@ def rm_problems(text: str, remote: bool, ctx: "Context") -> Iterator[str]:
                 yield "rm -r on a remote machine: " + " ".join(unsafe)
             continue
         for t in targets:
-            if is_dangerous_rm_target(ctx.resolve_target(t)):
+            if any(is_dangerous_rm_target(c) for c in ctx.resolve_targets(t)):
                 yield "rm -r on a top-level, home or system path, or an unresolvable target: " + t
 
 
