@@ -93,7 +93,7 @@ No — `MznFilterArea` is a layout container. Use standard form controls (`formC
 
 與 `mznPageHeader` 同構（同樣沒有 bottom padding，靠 container `row-gap` 分隔）。因此：
 
-- **`size="main"`（頁面級 filter）** — 必須是 page container 的**直接子代**，與 `mznPageHeader` 同層貼齊版面。放進套了 `padding-inline` 的 body wrapper 會變成 16 + 16 = 32px 的雙層內縮。
+- **`size="main"`（頁面級 filter）** — 必須是 page container 的**直接子代**，與 `mznPageHeader` 同層貼齊版面。放進 `mznSection` 或任何帶水平 padding 的容器會變成 16 + 16 = 32px 的雙層內縮；page container 與無水平 padding 的 body wrapper 層則用 `main`。
 - **`size="sub"`（Section 內的 filter）** — 沒有任何 padding，由 `mznSection` 的 16px 負責。透過 `mznSection` 的 filter 插槽 傳入時，Section 會**自動**改寫成 `size="sub"`，不需手動指定。
 - 手動把 `mznFilterArea` 放進 `mznSection` 的 children（而非 `filterArea` prop）時，**要自己指定 `size="sub"`**，否則會多出 16px。
 

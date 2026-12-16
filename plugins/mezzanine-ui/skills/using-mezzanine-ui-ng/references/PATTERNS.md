@@ -150,10 +150,10 @@ export const appConfig: ApplicationConfig = {
 
 1. **頁面最外層 container 不可加水平 padding** — 讓 `<header mznPageHeader>` 自己貼齊版面邊緣，padding 由元件內建提供。
 2. **`mznPageHeader` / `mznPageFooter` 直接放在最外層 column** — `MznPageFooter` 同樣自帶 padding（`vertical-base horizontal-spacious`，預設 8px / 16px）並帶 `border-top` 與底色，必須滿版，不可放進有 padding 的 wrapper。
-3. **下方主要內容必須包一層 wrapper，套上相同的水平 padding** — 通常是 `padding-inline: var(--mzn-spacing-padding-horizontal-spacious)`，讓表格 / 卡片 / 表單的左緣對齊 `MznContentHeader` 的標題文字。
+3. **下方主要內容的 wrapper 同樣不加水平 padding** — `mznSection` 自帶 `horizontal-spacious` 內距，沒有自帶內距的內容（表格 / 表單）一律放進 `mznSection`，內容左緣才會對齊 `MznContentHeader` 的標題文字。wrapper 若保留，只負責垂直排列（`row-gap`、`padding-block-end`）。
 4. **垂直間距靠 container 的 `row-gap`** — `mznPageHeader` 的 `padding-bottom` 刻意為 `0`，區塊分隔由 container 分配（建議 `var(--mzn-spacing-gap-calm)`）；不要對它補 `margin-bottom`。
 
-> 內容若使用 `mznSection`：**外側 gutter 仍要靠 body wrapper 的 `padding-inline`**（它沒有 margin，直接掛在無 padding 的 page container 下會貼齊版面邊緣）；自帶的 `vertical-spacious horizontal-spacious`（16px）是**卡片內側**的 padding，因此不要再對它本身或它的直接子元素補 padding。最終對齊：卡片左緣 = PageHeader 標題文字左緣（16px），卡片內容再內縮 16px。
+> `mznSection` 自帶 `vertical-spacious horizontal-spacious`（16px），**這就是它的 gutter**：直接貼齊內容區，Section 內容左緣 = PageHeader 標題文字左緣。不要在外層（page container 或 body wrapper）再加 `padding-inline`，否則 Section 內容比標題多縮 16px（實測 Angular rc.31：標題 256px、Section 內容 272px）。Section 底色與頁面背景相同，看不出卡片邊界，所以驗證要量「Section 內容左緣（外框 left + padding-left）」，量外框會漏掉雙層縮排。
 
 | 元件                              | 生效條件                                     | host padding                                                             | default       | compact       |
 | --------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------ | ------------- | ------------- |
@@ -162,13 +162,13 @@ export const appConfig: ApplicationConfig = {
 | `[mznFilterArea]`                 | `size="main"`（預設）                        | `padding-inline: horizontal-spacious` + `padding-top: vertical-spacious` | `16 / top 16` | `14 / top 12` |
 | `[mznTabs]`                       | `size="main"`（預設）+ horizontal            | `vertical-spacious horizontal-spacious 0`                                | `16 / 16 / 0` | `12 / 14 / 0` |
 | `[mznTabs]`                       | `size="main"` + vertical                     | `0 0 0 horizontal-spacious`                                              | `left 16`     | `left 14`     |
-| `[mznSection]`                    | 無條件（**卡片**，需外層 wrapper 給 gutter） | `vertical-spacious horizontal-spacious`                                  | `16 / 16`     | `12 / 14`     |
+| `[mznSection]`                    | 無條件（**卡片**，自帶 gutter） | `vertical-spacious horizontal-spacious`                                  | `16 / 16`     | `12 / 14`     |
 | `[mznLayout]` / `[mznLayoutMain]` | —                                            | 無                                                                       | —             | —             |
 
-> **`size="main"` = 頁面級、自帶 gutter、必須貼邊；`size="sub"` = 放在 `[mznSection]` 內、無外距。** `[mznFilterArea]` 與 `[mznTabs]` 的 `size` input 預設值都是 `'main'`，把它們放進套了 `padding-inline` 的 body wrapper 而沒改成 `size="sub"`，就是 16 + 16 的雙層內縮。`[mznSection]` 另有 `> .mzn-tab--horizontal.mzn-tab--main { padding: 0 }`，會把投射進來的 main size Tabs padding 歸零。
+> **`size="main"` = 頁面級、自帶 gutter、必須貼邊；`size="sub"` = 放在 `[mznSection]` 內、無外距。** `[mznFilterArea]` 與 `[mznTabs]` 的 `size` input 預設值都是 `'main'`，放進 `[mznSection]` 內而沒改成 `size="sub"`，就是 16 + 16 的雙層內縮；放在 page container 或（無水平 padding 的）body wrapper 層則用 `main`。`[mznSection]` 另有 `> .mzn-tab--horizontal.mzn-tab--main { padding: 0 }`，會把投射進來的 main size Tabs padding 歸零。
 
 ```html
-<!-- ✅ 正確：外層無 padding，PageHeader 直接貼邊；body 用 wrapper 對齊 -->
+<!-- ✅ 正確：外層與 body wrapper 都無水平 padding；Section 自帶 gutter -->
 <div class="page">
   <header mznPageHeader>
     <nav mznBreadcrumb [items]="breadcrumb()"></nav>
@@ -180,9 +180,11 @@ export const appConfig: ApplicationConfig = {
   </header>
 
   <main class="page__body">
-    <div mznTable [columns]="columns" [dataSource]="data()"></div>
-    <div mznPagination [total]="total()" [current]="page()"
-         (pageChange)="onPageChange($event)"></div>
+    <div mznSection>
+      <div mznTable [columns]="columns" [dataSource]="data()"></div>
+      <div mznPagination [total]="total()" [current]="page()"
+           (pageChange)="onPageChange($event)"></div>
+    </div>
   </main>
 
   <!-- PageFooter 與 PageHeader 同層，貼齊版面 -->
@@ -206,8 +208,7 @@ export const appConfig: ApplicationConfig = {
   min-block-size: 100%;
 
   &__body {
-    // ✅ 對齊 MznPageHeader 的水平 padding，讓表格 / 卡片左緣對齊標題文字
-    padding-inline: var(--mzn-spacing-padding-horizontal-spacious);
+    // ❌ 不加 padding-inline：mznSection 自帶 horizontal-spacious，再加會多縮 16px
     padding-block-end: var(--mzn-spacing-padding-vertical-spacious);
     display: flex;
     flex-direction: column;
@@ -224,19 +225,27 @@ export const appConfig: ApplicationConfig = {
   <div mznTable ...></div>
 </div>
 
-<!-- ❌ 反例 2：外層拿掉 padding 了，但下方內容沒有 wrapper -->
+<!-- ❌ 反例 2：表格直接放在 page 下、沒有放進 mznSection -->
 <div class="page">
   <header mznPageHeader>...</header>
-  <div mznTable ...></div>         <!-- 表格貼齊版面，比標題左緣少 16px -->
+  <div mznTable ...></div>         <!-- 表格沒有自帶內距，貼齊版面，比標題左緣少 16px；應放進 mznSection -->
 </div>
 
-<!-- ❌ 反例 3：PageFooter 被塞進有 padding 的 body wrapper -->
+<!-- ❌ 反例 3：PageFooter 被塞進有 padding 的容器（如 mznSection） -->
 <div class="page">
   <header mznPageHeader>...</header>
-  <div class="page__body">
+  <div mznSection>
     <div mznTable ...></div>
     <div mznPageFooter>...</div>   <!-- border-top 沒有滿版，兩側各縮 16px -->
   </div>
+</div>
+
+<!-- ❌ 反例 4：body wrapper 加了 padding-inline，Section 內容比標題多縮 16px -->
+<div class="page">
+  <header mznPageHeader>...</header>
+  <main class="page__body" style="padding-inline: 16px;">   <!-- 標題 256px、Section 內容 272px -->
+    <div mznSection>...</div>
+  </main>
 </div>
 ```
 
@@ -268,8 +277,8 @@ export class FeaturePage {}
 </header>
 
 <!--
-  feature-page__body 是必要的 wrapper：
-  PageHeader 內建水平 padding，下方內容必須套上相同 padding 才能對齊標題文字。
+  feature-page__body 只負責垂直排列，不加水平 padding：
+  PageHeader 與 mznSection 都自帶水平 padding，直接貼齊內容區就會對齊標題文字。
   詳見上方「Page Body Alignment with MznPageHeader」。
 -->
 <main class="feature-page__body">
@@ -293,7 +302,7 @@ export class FeaturePage {}
 
 .feature-page {
   &__body {
-    padding-inline: var(--mzn-spacing-padding-horizontal-spacious);
+    // 不加 padding-inline：gutter 由 PageHeader 與 mznSection 自帶
     padding-block-end: var(--mzn-spacing-padding-vertical-spacious);
     display: flex;
     flex-direction: column;

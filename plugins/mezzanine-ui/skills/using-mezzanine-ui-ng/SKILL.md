@@ -265,14 +265,14 @@ export class ExamplePage {
 | `[mznTabs]`       | `size="main"`（**預設值**）+ horizontal | `vertical-spacious horizontal-spacious 0`                                | `16 / 16 / 0` | `12 / 14 / 0` | 底線 `::before` 為 `inset: 0`，需滿版才不會被截斷 |
 | `[mznTabs]`       | `size="main"` + vertical                | `0 0 0 horizontal-spacious`                                              | `left 16`     | `left 14`     | 只有左側                                          |
 
-> **`size="main"` vs `size="sub"` 是判斷關鍵**：`main` = 直接放在頁面骨架、自帶 gutter；`sub` = 放在 `mznSection` 內、**沒有**外距（由 Section 的 padding 負責）。`mznSection` 會用 `> .mzn-tab--horizontal.mzn-tab--main { padding: 0 }` 把 main size 的 Tabs padding 歸零。**`mznFilterArea` 與 `mznTabs` 的 `size` input 預設值都是 `'main'`**（`filter-area.component.ts` / `tabs.component.ts`）— 放進 body wrapper 卻忘了改 `size="sub"`，就會出現 16 + 16 = 32px 的雙層內縮。
+> **`size="main"` vs `size="sub"` 是判斷關鍵**：`main` = 直接放在頁面骨架、自帶 gutter；`sub` = 放在 `mznSection` 內、**沒有**外距（由 Section 的 padding 負責）。`mznSection` 會用 `> .mzn-tab--horizontal.mzn-tab--main { padding: 0 }` 把 main size 的 Tabs padding 歸零。**`mznFilterArea` 與 `mznTabs` 的 `size` input 預設值都是 `'main'`**（`filter-area.component.ts` / `tabs.component.ts`）— 放進 `mznSection` 內卻忘了改 `size="sub"`，會與 Section 自帶的內距疊成雙層內縮；放在 page container 或 body wrapper 層（兩者都無水平 padding）則維持 `main`。
 
-### B. 卡片／內容元件 — 放進 body wrapper，由 wrapper 提供 gutter
+### B. 卡片／內容元件 — `mznSection` 自帶 gutter，沒有自帶內距的內容放進 Section
 
 | Directive                         | host padding                            | default   | compact   | 備註                                                       |
 | --------------------------------- | --------------------------------------- | --------- | --------- | ---------------------------------------------------------- |
-| `[mznSection]`                    | `vertical-spacious horizontal-spacious` | `16 / 16` | `12 / 14` | 有底色圓角但**無 margin**，外側 gutter 仍要靠 wrapper 提供 |
-| `[mznTable]`                      | 無（padding 在儲存格上）                | —         | —         | host 本身沒有 padding                                      |
+| `[mznSection]`                    | `vertical-spacious horizontal-spacious` | `16 / 16` | `12 / 14` | 自帶 `horizontal-spacious` 內距，**直接貼齊內容區**；Section 內容左緣 = 標題左緣 |
+| `[mznTable]`                      | 無（padding 在儲存格上）                | —         | —         | host 本身沒有 padding，**須放進 `mznSection`**             |
 | `[mznLayout]` / `[mznLayoutMain]` | 無                                      | —         | —         | app shell，完全不提供 padding                              |
 | `[mznContentHeader]`              | 無（只有 `gap: calm`）                  | —         | —         | 內距全由外層 `mznPageHeader` / `mznSection` 提供           |
 
@@ -283,8 +283,8 @@ export class ExamplePage {
 ### 四條規則
 
 1. **頁面最外層 container 不可有水平 padding**（`padding` / `padding-inline` / `padding-left|right` 一律不要）— 讓 A 組元件自己貼齊版面邊緣。
-2. **A 組元件直接放在最外層 column**，不要塞進有 padding 的 wrapper 內。若非得放在 body wrapper 內（例如 filter 屬於某個 Section 的一部分），改用 `size="sub"`。
-3. **B 組內容一律另包一層 body wrapper**，套上與 PageHeader 相同的水平 padding：`padding-inline: var(--mzn-spacing-padding-horizontal-spacious)`。
+2. **A 組元件與 `mznSection` 直接放在 page container（或無水平 padding 的 body wrapper）**，不要塞進有水平 padding 的 wrapper 內。屬於某個 Section 的 filter／tabs 放進 Section 內，才改用 `size="sub"`。
+3. **任何外層（page container 與 body wrapper）都不加水平 padding**：`mznSection` 與 A 組一樣自帶 `horizontal-spacious` 內距，標題與 Section 內容的左緣才會一致。沒有自帶內距的內容（`mznTable`、表單）一律放進 `mznSection`，不要直接放在 body。body wrapper 若保留，只負責垂直排列（`row-gap`、`padding-block-end`）。
 4. **垂直間距用 container 的 `row-gap`**（建議 `var(--mzn-spacing-gap-calm)`，12px / compact 10px），不要對 `mznPageHeader` 補 `margin-bottom` — 它的 bottom padding 就是刻意留 0 給 container 分配。
 
 ```
@@ -296,10 +296,9 @@ export class ExamplePage {
 +-------------------------------------------+
         row-gap: var(--mzn-spacing-gap-calm)
 +-------------------------------------------+
-| body wrapper (padding-inline: 16)         |
-|     +-------------------------------+     |
-|     | mznSection / mznTable         |     |
-|     +-------------------------------+     |   <- 卡片左緣同樣內縮 16px
+| body wrapper (無水平 padding)             |
+| mznSection  (padding: 16 16)              |   <- Section 自帶 16px
+|       mznTable ...                        |   <- 內容左緣 = 標題左緣
 +-------------------------------------------+
 | mznPageFooter  (padding: 8 16)            |   <- border-top 需滿版
 +-------------------------------------------+
@@ -323,7 +322,7 @@ Mezzanine **沒有**提供負責頁面 gutter 的容器 — `mznLayout` / `mznLa
     </header>
   </header>
 
-  <!-- 第 2 層 b：主要內容包一層 body wrapper，這裡才套水平 padding -->
+  <!-- 第 2 層 b：主要內容的 body wrapper：只做垂直排列，不加水平 padding -->
   <main class="page__body">
     <div mznSection>
       <header mznContentHeader title="區段標題" size="sub"></header>
@@ -351,8 +350,7 @@ Mezzanine **沒有**提供負責頁面 gutter 的容器 — `mznLayout` / `mznLa
   min-block-size: 100%;
 
   &__body {
-    // ✅ 頁面裡唯一負責水平 gutter 的地方，值必須與 PageHeader 的水平 padding 相同
-    padding-inline: var(--mzn-spacing-padding-horizontal-spacious);
+    // ❌ 不加 padding-inline：mznSection 自帶 horizontal-spacious，再加會讓內容比標題多縮 16px
     padding-block-end: var(--mzn-spacing-padding-vertical-spacious);
     display: flex;
     flex-direction: column;
@@ -367,8 +365,8 @@ Mezzanine **沒有**提供負責頁面 gutter 的容器 — `mznLayout` / `mznLa
 
 - **`.page`（第 1 層）** — 只做「由上而下排列 + 區塊間距」。它**不能**有任何水平 padding，因為 `mznPageHeader` / `mznPageFooter` 自己已經有了；在這裡加就是雙層內縮的來源。`row-gap` 取代 `margin`，因為 PageHeader 的 `padding-bottom` 是 `0`，間距刻意留給 container 分配。
 - **`mznPageHeader` / `mznPageFooter`（第 2 層，直接子代）** — 必須是 `.page` 的直接子代。只要被任何有 `padding-inline` 的 wrapper 包住，header 會多縮一次、footer 的 `border-top` 與底色也會斷在兩側。
-- **`.page__body`（第 2 層）** — 唯一補 gutter 的地方，`padding-inline` 一律用 `--mzn-spacing-padding-horizontal-spacious`，與 PageHeader 同值，這樣表格 / 卡片 / 表單左緣才會對齊標題文字。內容之間的間距同樣用 `row-gap`，不要在子元素上加 `margin`。
-- **內容是 `mznSection` 時** — 要分清楚兩層 padding：**外側 gutter 仍由 `.page__body` 的 `padding-inline` 提供**（`mznSection` 是它的子元素，少了它卡片會貼齊版面邊緣、也不會與 PageHeader 標題左緣對齊）；**內側 16px 則是 `mznSection` 自帶的**，所以不要再對它本身或它的直接子元素補 padding。結果是：卡片左緣 = 標題文字左緣 = 16px，卡片內容再往內 16px。
+- **`.page__body`（第 2 層）** — 只負責垂直排列（`row-gap`、`padding-block-end`），**不是 gutter 來源**，不加任何水平 padding。表格 / 表單等無自帶內距的內容放進 `mznSection`，由 Section 提供 gutter。內容之間的間距同樣用 `row-gap`，不要在子元素上加 `margin`。
+- **內容是 `mznSection` 時** — `mznSection` 自帶 16px 水平內距（Section 底色與頁面背景相同，看不出卡片邊界），直接貼齊內容區即可（外框在內容區左緣，內容往內 16px）：Section 內容左緣（外框 left + padding-left）= PageHeader 標題左緣。**不要**在 `.page__body` 再加 `padding-inline`，否則 Section 內容會比標題多縮 16px（實測 Angular rc.31：標題 256px、Section 內容 272px）。驗證時量「Section 內容左緣」，只量外框會漏掉雙層縮排。
 
 若頁面的 template 根節點就是這層 `.page`，也可以省掉外層 `<div>`、改用 `:host` 承擔第 1 層：
 
@@ -400,10 +398,10 @@ Mezzanine **沒有**提供負責頁面 gutter 的容器 — `mznLayout` / `mznLa
 
 - [ ] page container 沒有任何水平 padding？
 - [ ] `mznPageHeader` / `mznPageFooter` 是 page container 的**直接子代**，沒被 padded wrapper 包住？
-- [ ] 主要內容有獨立 wrapper 且 `padding-inline` 使用 `--mzn-spacing-padding-horizontal-spacious`（不是寫死 16px、也不是 24px）？
+- [ ] page container 與 body wrapper 都**沒有**水平 padding（`padding-inline` / `padding-left|right` 皆無）？
 - [ ] 區塊間距靠 `row-gap`，沒有對 `mznPageHeader` 加 `margin-bottom`？
-- [ ] 內容是 `mznSection` 時，它有放在套了 `padding-inline` 的 `.page__body` 裡（不是直接掛在 `.page` 下貼邊），且**沒有**再幫它自己補 padding？
-- [ ] 有用到 `mznFilterArea` / `mznTabs` 嗎？放在 `.page` 直接層就維持預設 `size="main"`（自帶 gutter）；放進 `.page__body` 或 `mznSection` 內就必須改 `size="sub"`，否則是 16 + 16 的雙層內縮？
+- [ ] 沒有自帶內距的內容（`mznTable`、表單）都放進 `mznSection`，且 `mznSection` 沒有被補 padding？量到的「Section 內容左緣（外框 left + padding-left）」等於 PageHeader 標題左緣？
+- [ ] 有用到 `mznFilterArea` / `mznTabs` 嗎？放在 `.page` 或 `.page__body` 層就維持預設 `size="main"`（自帶 gutter）；放進 `mznSection` 內才改 `size="sub"`，否則是 16 + 16 的雙層內縮？
 
 詳細範例與反例見 [references/PATTERNS.md → Page Body Alignment with MznPageHeader](references/PATTERNS.md#page-body-alignment-with-mznpageheader-重要--容易忽略)。
 
@@ -490,7 +488,7 @@ Mezzanine **沒有**提供負責頁面 gutter 的容器 — `mznLayout` / `mznLa
 
 使用者在多個後台專案反覆糾正的問題整理在 [references/IMPLEMENTATION_CONVENTIONS.md](references/IMPLEMENTATION_CONVENTIONS.md)。目標是整個平台像同一個人做的；新頁面先找專案裡已確認做對的頁面當範本。交付前逐項確認：
 
-- [ ] 列表頁順序是 `mznPageHeader` → `mznTabs` → `mznFilterArea` → body wrapper 內的 `mznSection`；第二層分頁投影進 Section，並改 `size="sub"`？
+- [ ] 列表頁順序是 `mznPageHeader` → `mznTabs` → `mznFilterArea` → `mznSection`（可放在無水平 padding 的 body wrapper 內）；第二層分頁投影進 Section，並改 `size="sub"`？
 - [ ] 篩選、表格、列操作的 input 與按鈕都明確寫 `size="sub"`（FilterArea 不會把 size 傳給內部 input），並排元素之間有 gap、底部對齊？
 - [ ] Table：每欄有 `minWidth`、只用 `column.fixed` 釘頭尾欄（`pinnable` 是釘列）、排序用 `sortOrder` + `(sortChange)`、分頁／批次操作／空狀態都用原生功能？
 - [ ] 破壞性操作用 `destructive-*`；送出 API 的按鈕有 `[loading]`？

@@ -114,16 +114,18 @@ export class ProductEditComponent {
 頁面骨架請遵循：
 
 1. **外層 container 不可加水平 padding** — `<header mznPageHeader>` 必須能貼齊版面邊緣。在外層加 `padding` / `padding-inline` 會造成 PageHeader 雙重內縮。
-2. **下方主要內容需用 wrapper 套上相同水平 padding** — 通常是 `padding-inline: var(--mzn-spacing-padding-horizontal-spacious)`，讓表格 / 卡片 / 表單的左緣對齊 `MznContentHeader` 的標題文字。
-3. **`mznPageFooter` 與 `mznPageHeader` 同層** — footer 也自帶 padding（`8px / 16px`）與 `border-top`，必須滿版，不可放進上述 body wrapper 內。
+2. **下方主要內容的 wrapper 也不加水平 padding** — `mznSection` 自帶 `horizontal-spacious` 內距，表格 / 表單等無自帶內距的內容放進 `mznSection`，左緣才會對齊 `MznContentHeader` 的標題文字；wrapper 加了 `padding-inline` 會讓 Section 內容多縮 16px。
+3. **`mznPageFooter` 與 `mznPageHeader` 同層** — footer 也自帶 padding（`8px / 16px`）與 `border-top`，必須滿版，不可放進 `mznSection` 等有水平 padding 的容器內。
 4. **垂直間距用 container 的 `row-gap`** — `padding-bottom` 是 `0`（刻意留給 container 分配），建議 `row-gap: var(--mzn-spacing-gap-calm)`；不要補 `margin-bottom`。
 
 ```html
 <!-- ✅ 正確 -->
 <div class="page">                          <!-- 無水平 padding，row-gap 分隔區塊 -->
   <header mznPageHeader>...</header>        <!-- 自己貼邊 -->
-  <main class="page__body">                 <!-- 套水平 padding 對齊 -->
-    <div mznTable ...></div>
+  <main class="page__body">                 <!-- 只做垂直排列，無水平 padding -->
+    <div mznSection>                        <!-- 自帶 gutter -->
+      <div mznTable ...></div>
+    </div>
   </main>
   <div mznPageFooter>...</div>              <!-- 同層貼邊，border-top 滿版 -->
 </div>
@@ -137,7 +139,7 @@ export class ProductEditComponent {
 }
 
 .page__body {
-  padding-inline: var(--mzn-spacing-padding-horizontal-spacious);
+  // 不加 padding-inline：gutter 由 PageHeader 與 mznSection 自帶
   padding-block-end: var(--mzn-spacing-padding-vertical-spacious);
 }
 ```
