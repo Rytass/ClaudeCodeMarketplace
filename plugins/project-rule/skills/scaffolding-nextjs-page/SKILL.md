@@ -104,6 +104,7 @@ Create `page.module.scss` with the page layout — see [PAGE_TEMPLATE.md](./PAGE
   flex-direction: column;
   min-height: 100%;
   width: 100%;
+  height: 100%;
 }
 
 .content {
@@ -111,6 +112,7 @@ Create `page.module.scss` with the page layout — see [PAGE_TEMPLATE.md](./PAGE
   flex: 1;
   flex-direction: column;
   min-height: 0;
+  overflow-y: auto;
   padding-block-end: var(--mzn-spacing-padding-vertical-spacious);
   row-gap: var(--mzn-spacing-gap-calm);
 
@@ -120,7 +122,7 @@ Create `page.module.scss` with the page layout — see [PAGE_TEMPLATE.md](./PAGE
 }
 ```
 
-Why: `PageHeader` and `Section` each ship their own horizontal padding while `Layout.Main` ships none, so both must sit in the same container: that is what keeps the Section content aligned with the page title. The outer gutter is decided once, on `.content`. `PageFooter` stays outside `.content` so its full-width `border-top` is not clipped. See the `using-mezzanine-ui-react` skill → **Page Layout Skeleton (必讀 — 版面 padding 契約)**.
+Why: `PageHeader` and `Section` each ship their own horizontal padding while `Layout.Main` ships none, so both must sit in the same container: that is what keeps the Section content aligned with the page title. The outer gutter is decided once, on `.content`. `PageFooter` stays outside `.content` so its full-width `border-top` is not clipped. See the `using-mezzanine-ui-react` skill → **Page Layout Skeleton (必讀 — 版面 padding 契約)**. If the project already defines its own page layout rules (project CLAUDE.md, shared layout mixin or existing pages), follow the project; this contract is the default only.
 
 ### Step 7: Table Component
 

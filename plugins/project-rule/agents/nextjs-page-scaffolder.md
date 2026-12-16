@@ -66,7 +66,7 @@ If `pnpm codegen` is unavailable, try `npx graphql-codegen`.
 
 ### Step 5: Create Page Component and Styles (page.tsx + page.module.scss)
 
-**Page layout contract** — `PageHeader` and `Section` each ship their own horizontal padding while `Layout.Main` ships none. The `.page` root has **zero** horizontal padding. `.content` wraps `PageHeader` and every `Section` (table and form content goes inside a `Section`), and is the only place the outer gutter is decided: no horizontal padding when the page background matches `Section` (default), `padding-inline: var(--mzn-spacing-padding-horizontal-spacious)` when the page is gray and `Section` is a visible card. A wrapper around only the `Section` never gets its own horizontal padding. `PageFooter` (if any) is a sibling of `.content`, never inside it.
+**Page layout contract** — `PageHeader` and `Section` each ship their own horizontal padding while `Layout.Main` ships none. The `.page` root has **zero** horizontal padding. `.content` wraps `PageHeader` and every `Section` (table and form content goes inside a `Section`), and is the only place the outer gutter is decided: no horizontal padding when the page background matches `Section` (default), `padding-inline: var(--mzn-spacing-padding-horizontal-spacious)` when the page is gray and `Section` is a visible card. A wrapper around only the `Section` never gets its own horizontal padding. `PageFooter` (if any) is a sibling of `.content`, never inside it. If the project already defines its own page layout rules (project CLAUDE.md, shared layout mixin or existing pages), follow the project and treat this contract as the default only.
 
 **page.tsx** (refer to `scaffolding-nextjs-page` skill's PAGE_TEMPLATE.md):
 

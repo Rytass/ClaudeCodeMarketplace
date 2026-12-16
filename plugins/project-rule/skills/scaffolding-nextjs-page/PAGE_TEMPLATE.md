@@ -189,6 +189,7 @@ export default function {Entities}Page(): ReactNode {
   flex-direction: column;
   min-height: 100%;
   width: 100%;
+  height: 100%;
 }
 
 .content {
@@ -196,6 +197,7 @@ export default function {Entities}Page(): ReactNode {
   flex: 1;
   flex-direction: column;
   min-height: 0;
+  overflow-y: auto;
   padding-block-end: var(--mzn-spacing-padding-vertical-spacious);
   row-gap: var(--mzn-spacing-gap-calm);
 
