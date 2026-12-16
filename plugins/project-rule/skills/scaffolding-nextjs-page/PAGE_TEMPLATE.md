@@ -2,13 +2,13 @@
 
 ## Page Layout Contract (read before writing page.tsx)
 
-Mezzanine's `PageHeader` / `PageFooter` ship their **own** horizontal padding (`--mzn-spacing-padding-horizontal-spacious`, 16px) while `Layout.Main` ships none. Every page therefore uses the same three-layer structure — written out explicitly in each page, no wrapper component:
+`PageHeader` and `Section` ship their **own** horizontal padding (`--mzn-spacing-padding-horizontal-spacious`, 16px) while `Layout.Main` ships none. Every page uses the same structure, written out explicitly in each page, no wrapper component:
 
-1. `.page` root — **zero** horizontal padding, only `display: flex` + `row-gap`
-2. `PageHeader` / `PageFooter` — direct children of `.page`, flush to the edges
-3. `.content` — the only element carrying `padding-inline`, matching PageHeader's value
+1. `.page` root — **zero** horizontal padding, only `display: flex`
+2. `.content` — wraps `PageHeader` and every `Section`; the only place the outer gutter is decided. Default (page background matches `Section`): no horizontal padding. Gray page (`Section` is a visible card): add `padding-inline: var(--mzn-spacing-padding-horizontal-spacious)` here, still wrapping both
+3. `PageFooter` (optional) — sibling of `.content`, outside it, so its full-width `border-top` is not clipped
 
-Putting padding on `.page`, or nesting `PageHeader` / `PageFooter` inside `.content`, is the single most common layout bug — the header double-indents and the footer's `border-top` stops short on both sides.
+A wrapper that holds only the `Section` never gets its own horizontal padding: the Section content would sit one level deeper than the title. Table and form content go inside a `Section`.
 
 > Full rationale, padding table and anti-patterns: `using-mezzanine-ui-react` skill → **Page Layout Skeleton (必讀 — 版面 padding 契約)**.
 
@@ -22,6 +22,7 @@ import Button from '@mezzanine-ui/react/Button';
 import Message from '@mezzanine-ui/react/Message';
 import PageHeader from '@mezzanine-ui/react/PageHeader';
 import ContentHeader from '@mezzanine-ui/react/ContentHeader';
+import Section from '@mezzanine-ui/react/Section';
 import { PlusIcon } from '@mezzanine-ui/icons';
 import {
   useGet{Entities}Query,
@@ -130,29 +131,30 @@ export default function {Entities}Page(): ReactNode {
   const total = data?.{entities}?.total ?? 0;
 
   return (
-    // Layer 1: page root — no horizontal padding, only vertical rhythm
+    // Page root — no horizontal padding
     <div className={styles.page}>
-      {/* Layer 2a: PageHeader is a direct child, flush to the edges */}
-      <PageHeader>
-        <ContentHeader title="{pageTitle}">
-          <Button icon={PlusIcon} iconType="leading" onClick={handleOpenCreate}>
-            Create {entityLabel}
-          </Button>
-        </ContentHeader>
-      </PageHeader>
-
-      {/* Layer 2b: the only element carrying the horizontal gutter */}
+      {/* .content wraps PageHeader and Section; the outer gutter is decided here only */}
       <main className={styles.content}>
-        <{Entity}Table
-          items={items}
-          loading={loading}
-          currentPage={page}
-          pageSize={PAGE_SIZE}
-          total={total}
-          onPageChange={handlePageChange}
-          onEdit={handleOpenEdit}
-          onDelete={handleOpenDelete}
-        />
+        <PageHeader>
+          <ContentHeader title="{pageTitle}">
+            <Button icon={PlusIcon} iconType="leading" onClick={handleOpenCreate}>
+              Create {entityLabel}
+            </Button>
+          </ContentHeader>
+        </PageHeader>
+
+        <Section>
+          <{Entity}Table
+            items={items}
+            loading={loading}
+            currentPage={page}
+            pageSize={PAGE_SIZE}
+            total={total}
+            onPageChange={handlePageChange}
+            onEdit={handleOpenEdit}
+            onDelete={handleOpenDelete}
+          />
+        </Section>
       </main>
 
       <{Entity}FormModal
@@ -185,27 +187,25 @@ export default function {Entities}Page(): ReactNode {
 .page {
   display: flex;
   flex-direction: column;
-  // ❌ never add padding / padding-inline here — PageHeader already ships 16px
-  // horizontal padding, adding it again double-indents the header
-  row-gap: var(--mzn-spacing-gap-calm);
+  min-height: 100%;
   width: 100%;
-  height: 100%;
 }
 
 .content {
-  // ✅ the only element carrying the horizontal gutter — same token as PageHeader
-  padding-inline: var(--mzn-spacing-padding-horizontal-spacious);
-  padding-block-end: var(--mzn-spacing-padding-vertical-spacious);
   display: flex;
-  flex-direction: column;
-  row-gap: var(--mzn-spacing-gap-calm);
   flex: 1;
+  flex-direction: column;
   min-height: 0;
-  overflow-y: auto;
+  padding-block-end: var(--mzn-spacing-padding-vertical-spacious);
+  row-gap: var(--mzn-spacing-gap-calm);
+
+  // Same-color page (Section blends into the page background): no horizontal padding.
+  // Gray page (Section is a visible card): add here, wrapping PageHeader and Section together:
+  // padding-inline: var(--mzn-spacing-padding-horizontal-spacious);
 }
 ```
 
-Filters, tabs and Sections are plain children of `.content` — they inherit the gutter and the `row-gap`, so no extra grid template or per-element padding is needed. If a `PageFooter` is used, put it **after** `</main>` as a sibling, never inside `.content`.
+Filters and tabs (page-level `FilterArea` / `Tab`, default `size="main"`) are plain children of `.content`, between `PageHeader` and `Section`; they ship their own gutter and line up with the title. Filters or tabs that belong to one `Section` go in that Section's `filterArea` / `tab` props. If a `PageFooter` is used, put it **after** `</main>` as a sibling, never inside `.content`.
 
 ## Table Component Template
 

@@ -35,9 +35,10 @@ Confirm the following items before starting scaffolding.
 
 ## Required Components
 
-- [ ] **Page layout contract**: `.page` root has no horizontal padding; `PageHeader` / `PageFooter` are its direct children; only `.content` carries `padding-inline`
+- [ ] **Page layout contract**: `.page` root has no horizontal padding; `.content` wraps `PageHeader` and `Section`, with no `padding-inline` on a same-color page and `padding-inline` only when the page background differs from `Section`; `PageFooter` is outside `.content`; Table and form content sit inside `Section`
 - [ ] **Mezzanine UI components**:
-  - `PageHeader` + `ContentHeader` (page title area, direct child of the `.page` root)
+  - `PageHeader` + `ContentHeader` (page title area, direct child of `.content`)
+  - `Section` wrapping the `Table`
   - `Table` + `TableColumn` (list)
   - `Modal` + `ModalHeader` + `ModalFooter` (form dialog)
   - `FormField` + `Input` (form)
