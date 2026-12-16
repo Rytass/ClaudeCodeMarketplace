@@ -130,8 +130,8 @@ export class EditPageComponent {
 
 `MznPageFooter` 內建 `padding: vertical-base horizontal-spacious`、`width: 100%`、`border-top` 與底色。因此：
 
-- **必須與 `mznPageHeader` 同層**，放在頁面最外層 column，才能讓 `border-top` 與底色滿版。
-- **不可放進套了 `padding-inline` 的 body wrapper**，否則兩側各縮一個 gutter，分隔線會浮在半空中。
+- **放在 `.page__content` 之外**（頁面根 column 的直接子代），才能讓 `border-top` 與底色滿版；灰底頁面的 `.page__content` 有水平 padding，放進去分隔線會縮進（量測：外層 240–1280px，內層 256–1264px）。
+- **不可放進任何帶水平 padding 的容器（例如 `mznSection`）**，否則兩側各縮一個 gutter，分隔線會浮在半空中。
 - **不需要也不應該再外加 padding** — 內距由元件自己提供。
 
 詳見 [PATTERNS.md → Page Body Alignment with MznPageHeader](../PATTERNS.md#page-body-alignment-with-mznpageheader-重要--容易忽略)。

@@ -90,38 +90,39 @@ Create `page.tsx` containing:
 - Modal/Dialog toggle state
 - Apollo query/mutation hooks
 - `useCallback` wrapping all handlers
-- JSX structure: `.page` root → `PageHeader` → `<main className={styles.content}>` wrapping Filter (optional) + Table → FormModal → DeleteDialog
+- JSX structure: `.page` root → `<main className={styles.content}>` wrapping `PageHeader` + Filter (optional) + `Section` containing the Table → FormModal → DeleteDialog
 
 See [PAGE_TEMPLATE.md](./PAGE_TEMPLATE.md)
 
 ### Step 6: SCSS Module
 
-Create `page.module.scss` with the three-layer page layout — see [PAGE_TEMPLATE.md](./PAGE_TEMPLATE.md#scss-module-template):
+Create `page.module.scss` with the page layout — see [PAGE_TEMPLATE.md](./PAGE_TEMPLATE.md#scss-module-template):
 
 ```scss
 .page {
   display: flex;
   flex-direction: column;
-  // ❌ never add horizontal padding here — PageHeader already ships its own
-  row-gap: var(--mzn-spacing-gap-calm);
+  min-height: 100%;
   width: 100%;
   height: 100%;
 }
 
 .content {
-  // ✅ the only element carrying the gutter — same token as PageHeader's padding
-  padding-inline: var(--mzn-spacing-padding-horizontal-spacious);
-  padding-block-end: var(--mzn-spacing-padding-vertical-spacious);
   display: flex;
-  flex-direction: column;
-  row-gap: var(--mzn-spacing-gap-calm);
   flex: 1;
+  flex-direction: column;
   min-height: 0;
   overflow-y: auto;
+  padding-block-end: var(--mzn-spacing-padding-vertical-spacious);
+  row-gap: var(--mzn-spacing-gap-calm);
+
+  // Same-color page (Section blends into the page background): no horizontal padding.
+  // Gray page (Section is a visible card): add here, wrapping PageHeader and Section together:
+  // padding-inline: var(--mzn-spacing-padding-horizontal-spacious);
 }
 ```
 
-Why: `PageHeader` / `PageFooter` ship their own horizontal padding (`--mzn-spacing-padding-horizontal-spacious`) while `Layout.Main` ships none. Padding on `.page`, or nesting `PageHeader` / `PageFooter` inside `.content`, double-indents the header and breaks the footer's full-width `border-top`. See the `using-mezzanine-ui-react` skill → **Page Layout Skeleton (必讀 — 版面 padding 契約)**.
+Why: `PageHeader` and `Section` each ship their own horizontal padding while `Layout.Main` ships none, so both must sit in the same container: that is what keeps the Section content aligned with the page title. The outer gutter is decided once, on `.content`. `PageFooter` stays outside `.content` so its full-width `border-top` is not clipped. See the `using-mezzanine-ui-react` skill → **Page Layout Skeleton (必讀 — 版面 padding 契約)**. If the project already defines its own page layout rules (project CLAUDE.md, shared layout mixin or existing pages), follow the project; this contract is the default only.
 
 ### Step 7: Table Component
 

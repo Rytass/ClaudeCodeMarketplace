@@ -262,8 +262,8 @@ function FormFooter({ isValid, onSubmit, onCancel, onReset }) {
 
 `PageFooter` 內建 `padding: vertical-base horizontal-spacious`（預設 `8px / 16px`、compact `4px / 14px`）、`width: 100%`、`border-top` 與底色。因此：
 
-- **必須與 `PageHeader` 同層**，掛在頁面最外層 column，才能讓 `border-top` 與底色滿版。
-- **不可放進套了 `padding-inline` 的 main content wrapper**，否則兩側各縮一個 gutter，分隔線會浮在半空中。
+- **放在 `.content` 之外**（頁面根 column 的直接子代），才能讓 `border-top` 與底色滿版；灰底頁面的 `.content` 有水平 padding，放進去分隔線會縮進（量測：外層 240–1280px，內層 256–1264px）。
+- **不可放進任何帶水平 padding 的容器（例如 `Section`）**，否則兩側各縮一個 gutter，分隔線會浮在半空中。
 - **不需要也不應該再外加 padding** — 內距由元件自己提供。
 
 詳見 [PATTERNS.md → Page Body Alignment with PageHeader](../PATTERNS.md#page-body-alignment-with-pageheader-重要--容易忽略)。

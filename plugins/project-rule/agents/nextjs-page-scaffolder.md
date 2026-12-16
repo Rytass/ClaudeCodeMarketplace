@@ -66,7 +66,7 @@ If `pnpm codegen` is unavailable, try `npx graphql-codegen`.
 
 ### Step 5: Create Page Component and Styles (page.tsx + page.module.scss)
 
-**Page layout contract** — `PageHeader` / `PageFooter` ship their own horizontal padding while `Layout.Main` ships none. The `.page` root must have **zero** horizontal padding, `PageHeader` / `PageFooter` are its direct children, and only the `.content` wrapper carries `padding-inline: var(--mzn-spacing-padding-horizontal-spacious)`.
+**Page layout contract** — `PageHeader` and `Section` each ship their own horizontal padding while `Layout.Main` ships none. The `.page` root has **zero** horizontal padding. `.content` wraps `PageHeader` and every `Section` (table and form content goes inside a `Section`), and is the only place the outer gutter is decided: no horizontal padding when the page background matches `Section` (default), `padding-inline: var(--mzn-spacing-padding-horizontal-spacious)` when the page is gray and `Section` is a visible card. A wrapper around only the `Section` never gets its own horizontal padding. `PageFooter` (if any) is a sibling of `.content`, never inside it. If the project already defines its own page layout rules (project CLAUDE.md, shared layout mixin or existing pages), follow the project and treat this contract as the default only.
 
 **page.tsx** (refer to `scaffolding-nextjs-page` skill's PAGE_TEMPLATE.md):
 
@@ -76,12 +76,12 @@ If `pnpm codegen` is unavailable, try `npx graphql-codegen`.
 - Modal/Dialog toggle state
 - Apollo `useQuery` hook to fetch list data
 - All handlers wrapped with `useCallback`
-- JSX structure: `.page` root → `PageHeader` → `<main className={styles.content}>` wrapping Filter (optional) + Table → FormModal → DeleteDialog (optional)
+- JSX structure: `.page` root → `<main className={styles.content}>` wrapping `PageHeader` + Filter (optional) + `Section` containing the Table → `PageFooter` (optional) → FormModal → DeleteDialog (optional)
 - Loading and Error state handling
 
 **page.module.scss**:
 
-- **Never** add horizontal padding to the page root — it double-indents `PageHeader`
+- **Never** add horizontal padding to the page root or to a wrapper that holds only the `Section` — the content ends up indented one level deeper than the `PageHeader` title
 - Follow project's existing SCSS conventions
 - Use Mezzanine CSS variables (`--mzn-spacing-*`), not hardcoded px
 

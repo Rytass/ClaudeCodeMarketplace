@@ -127,28 +127,28 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
 ## Page Layout Skeleton (必讀 — 版面 padding 契約)
 
-**建立任何頁面之前先讀這段。** Mezzanine 的頁面級元件**自己內建 padding**，而這些 padding 只寫在 `@mezzanine-ui/core` 的 SCSS 裡，**從 React props / TypeScript 型別完全看不出來**。若照一般開發慣例「先給 page container 一圈 padding 再放元件」，`PageHeader` 會出現**兩層水平 padding**（外層 + 內建），標題與下方內容左緣錯開。
+**建立任何頁面之前先讀這段。** Mezzanine 的頁面級元件**自己內建 padding**，而這些 padding 只寫在 `@mezzanine-ui/core` 的 SCSS 裡，**從 React props / TypeScript 型別完全看不出來**。水平 padding 只能由**一個**內容容器（下稱 `.content`）統一處理，且 `.content` 必須**同時包住 `PageHeader` 與 `Section`**；若只包住其中一部分（例如只包 Section 的 wrapper），或各層各自再補一次，就會出現雙層內縮，標題與 Section 內容左緣錯開。
 
-### A. 滿版帶狀元件 — 自帶 gutter，必須是 page container 的直接子代
+### A. 帶狀元件 — 自帶 gutter，必須是 `.content` 的直接子代（`PageFooter` 例外，見規則 5）
 
-以下元件**沒有卡片底色**，它們的水平 padding 就是版面 gutter 本身。放進任何有 `padding-inline` 的 wrapper 都會多縮一次；`Tab` / `PageFooter` 的橫線也會斷在兩側。（數值皆核對自 `@mezzanine-ui/core` 原始 SCSS。）
+以下元件**沒有卡片底色**，它們的水平 padding 就是版面 gutter 本身。除了 `.content` 之外，不要再包一層有 `padding-inline` 的 wrapper，否則多縮一次。（數值皆核對自 `@mezzanine-ui/core` 原始 SCSS。）
 
 | 元件         | 生效條件                                | host padding                                                             | default       | compact       | 備註                                              |
 | ------------ | --------------------------------------- | ------------------------------------------------------------------------ | ------------- | ------------- | ------------------------------------------------- |
 | `PageHeader` | 無條件                                  | `vertical-spacious horizontal-spacious 0`                                | `16 / 16 / 0` | `12 / 14 / 0` | **bottom 為 0**，區塊間距靠 container `row-gap`   |
 | `PageFooter` | 無條件                                  | `vertical-base horizontal-spacious`                                      | `8 / 16`      | `4 / 14`      | 另有 `border-top` 與底色，必須整條貼齊版面        |
 | `FilterArea` | `size="main"`（**預設值**）             | `padding-inline: horizontal-spacious` + `padding-top: vertical-spacious` | `16 / top 16` | `14 / top 12` | 與 PageHeader 同構，同樣沒有 bottom padding       |
-| `Tab`        | `size="main"`（**預設值**）+ horizontal | `vertical-spacious horizontal-spacious 0`                                | `16 / 16 / 0` | `12 / 14 / 0` | 底線 `::before` 為 `inset: 0`，需滿版才不會被截斷 |
+| `Tab`        | `size="main"`（**預設值**）+ horizontal | `vertical-spacious horizontal-spacious 0`                                | `16 / 16 / 0` | `12 / 14 / 0` | 底線 `::before` 為 `inset: 0`，撐滿所在容器寬度（白底滿版，灰底與卡片同寬） |
 | `Tab`        | `size="main"` + vertical                | `0 0 0 horizontal-spacious`                                              | `left 16`     | `left 14`     | 只有左側                                          |
 
-> **`size="main"` vs `size="sub"` 是判斷關鍵**：`main` = 直接放在頁面骨架、自帶 gutter；`sub` = 放在 `Section` 內、**沒有**外距（由 Section 的 padding 負責）。`Section` 會自動把傳入 `contentHeader` / `filterArea` 改寫成 `size="sub"`，並用 `> .mzn-tab--horizontal.mzn-tab--main { padding: 0 }` 把 main size 的 Tab padding 歸零。**`FilterArea` 與 `Tab` 的預設值都是 `main`** — 放進 body wrapper 卻忘了改 `size="sub"`，就會出現 16 + 16 = 32px 的雙層內縮。
+> **`size="main"` vs `size="sub"` 是判斷關鍵**：`main` = 直接放在頁面骨架、自帶 gutter；`sub` = 放在 `Section` 內、**沒有**外距（由 Section 的 padding 負責）。`Section` 會自動把傳入 `contentHeader` / `filterArea` 改寫成 `size="sub"`，並用 `> .mzn-tab--horizontal.mzn-tab--main { padding: 0 }` 把 main size 的 Tab padding 歸零。**`FilterArea` 與 `Tab` 的預設值都是 `main`** — 放進 `Section` 內卻忘了改 `size="sub"`，會與 Section 自帶的內距疊成雙層內縮；放在 `.content` 層則維持 `main`。
 
-### B. 卡片／內容元件 — 放進 body wrapper，由 wrapper 提供 gutter
+### B. 卡片／內容元件 — `Section` 自帶內距，沒有自帶內距的內容放進 Section
 
 | 元件                     | host padding                            | default   | compact   | 備註                                                       |
 | ------------------------ | --------------------------------------- | --------- | --------- | ---------------------------------------------------------- |
-| `Section`                | `vertical-spacious horizontal-spacious` | `16 / 16` | `12 / 14` | 有底色圓角但**無 margin**，外側 gutter 仍要靠 wrapper 提供 |
-| `Table`                  | 無（padding 在 `th` / `td` 儲存格上）   | —         | —         | host `<table>` 本身沒有 padding                            |
+| `Section`                | `vertical-spacious horizontal-spacious` | `16 / 16` | `12 / 14` | 自帶 `horizontal-spacious` 內距；Section 內容左緣 = 標題左緣。底色是否看得出卡片邊界取決於頁面底色（見規則 3） |
+| `Table`                  | 無（padding 在 `th` / `td` 儲存格上）   | —         | —         | host `<table>` 本身沒有 padding，**須放進 `Section`**     |
 | `Layout` / `Layout.Main` | 無                                      | —         | —         | app shell，完全不提供 padding                              |
 | `ContentHeader`          | 無（只有 `gap: calm`）                  | —         | —         | 內距全由外層 `PageHeader` / `Section` 提供                 |
 
@@ -156,59 +156,62 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
 `Pagination` `8/12`、`AlertBanner` `block 12 / inline 24`、`NotificationCenter` `16/16`、`Upload` dropzone `24/24`、`Message` `12/16`、`Tooltip` `4/8`、`TimePanel`、`Card`、`Cascader`、`SelectionCard`、`Calendar` 各自有 host padding。這些是元件自身的內距，不需要也不應該再外加 padding，但它們不負責頁面 gutter。
 
-### 四條規則
+### 規則
 
-1. **頁面最外層 container 不可有水平 padding**（`padding` / `padding-inline` / `padding-left|right` 一律不要）— 讓 A 組元件自己貼齊版面邊緣。
-2. **A 組元件直接掛在最外層 column**，不要塞進有 padding 的 wrapper 內。若非得放在 body wrapper 內（例如 filter 屬於某個 Section 的一部分），改用 `size="sub"`。
-3. **B 組內容一律另包一層 main content wrapper**，套上與 PageHeader 相同的水平 padding：`padding-inline: var(--mzn-spacing-padding-horizontal-spacious)`。這樣表格 / 卡片 / 表單的左緣才會對齊 PageHeader 的標題文字。
-4. **垂直間距用 container 的 `row-gap`**（建議 `var(--mzn-spacing-gap-calm)`，12px / compact 10px），不要對 `PageHeader` 補 `margin-bottom` — 它的 bottom padding 就是刻意留 0 給 container 分配。
+1. **不變條件**：`PageHeader` 標題左緣 = `Section` 內容左緣（Section 外框 left + padding-left）。兩者各自帶 `horizontal-spacious`，放在同一個水平基準（同一個容器）下就會對齊。
+2. **只包住 `Section` 的 wrapper 永遠不單獨加水平 padding**：那會讓 Section 內容比標題多縮一次（量測：標題 256px、內容 272px）。這類 wrapper 只負責 `row-gap`、`padding-block-end` 等垂直排列；不需要時直接省略。
+3. **外側留白看頁面底色，由 `.content` 統一處理**，`.content` 同時包住 `PageHeader`、`Tab` / `FilterArea`（main）與 `Section`：
+   - 頁面與 `Section` 同色（白底，看不出卡片邊界）：`.content` 不加水平 padding，`PageHeader` 與 `Section` 貼齊內容區。
+   - 頁面與 `Section` 不同色（灰底，`Section` 是看得見的白卡片）：`.content` 加 `padding-inline: var(--mzn-spacing-padding-horizontal-spacious)`。卡片不貼側欄與右緣，內容仍對齊標題。這是 Mezzanine Storybook `SectionVerticalLayout` 的做法。
+4. `Table`、表單等沒有自帶內距的內容一律放進 `Section`。
+5. **`PageFooter` 放在 `.content` 之外**（`.page` 的直接子代）：它有滿版 `border-top` 與底色，放進有水平 padding 的容器，分隔線會縮進、兩側斷開（量測：外層 240–1280px，內層 256–1264px）。
+6. **垂直間距用 `row-gap`**（建議 `var(--mzn-spacing-gap-calm)`，12px / compact 10px），不要對 `PageHeader` 補 `margin-bottom` — 它的 bottom padding 刻意留 0 給 container 分配。
+7. 專案已有明確的頁面間距規則時以專案為準，同一專案只用一種。
+
+`Tab`（main）的底線 `::before` 為 `inset: 0`：白底時滿版，灰底時與卡片外框同寬（落在 `.content` 內側），兩者都不會斷線。`FilterArea`（main）背景透明，灰底下自然落在頁面底色上。
 
 ```
-+-------------------------------------------+   <- page container: 無水平 padding
-| PageHeader  (padding: 16 16 0)            |
-|       Breadcrumb / Title                  |   <- 標題文字內縮 16px
-+-------------------------------------------+
-| Tab size="main"  (padding: 16 16 0)       |   <- A 組：貼邊，底線才會滿版
-+-------------------------------------------+
-        row-gap: var(--mzn-spacing-gap-calm)
-+-------------------------------------------+
-| body wrapper (padding-inline: 16)         |
-|     +-------------------------------+     |
-|     | Section / Table / Form        |     |
-|     +-------------------------------+     |   <- 卡片左緣同樣內縮 16px
-+-------------------------------------------+
-| PageFooter  (padding: 8 16)               |   <- border-top 需滿版
-+-------------------------------------------+
+same color                          different color (gray page)
++-----------------------------+     +-----------------------------+
+| .content   (no inline pad)  |     | .content   (pad-inline 16)  |
+| PageHeader        [16]      |     |   PageHeader        [16]    |
+| Tab / FilterArea  [16]      |     |   Tab / FilterArea  [16]    |
+| Section           [16]      |     |   +---- Section card ----+  |
+|   content left = title left |     |   |[16] content          |  |
++-----------------------------+     |   +----------------------+  |
+| PageFooter    (full width)  |     +-----------------------------+
++-----------------------------+     | PageFooter    (full width)  |
+                                    +-----------------------------+
 ```
 
 ### Canonical page skeleton（每個頁面都照這個結構寫）
 
-Mezzanine **沒有**提供負責頁面 gutter 的容器元件 — `Layout` / `Layout.Main` 是 app shell（Navigation + 面板），內部只有 flex / min-width / overflow，**零 padding、也沒有任何 padding 相關 prop**。所以 gutter 一定要由頁面自己處理，結構固定為三層：
+Mezzanine **沒有**提供負責頁面 gutter 的容器元件 — `Layout` / `Layout.Main` 是 app shell（Navigation + 面板），內部只有 flex / min-width / overflow，**零 padding、也沒有任何 padding 相關 prop**。所以 gutter 一定要由頁面自己處理，結構固定為：
 
 ```tsx
 // ContentHeader 從未在主入口匯出（sub-path only，見 [CHANGELOG_NOTES.md](references/CHANGELOG_NOTES.md)〈元件移除／未匯出狀況〉），但 PageHeader 仍要求它作為必要子元件 → sub-path 匯入
-import { PageHeader, PageFooter, Breadcrumb, Button, Table } from '@mezzanine-ui/react';
+import { PageHeader, PageFooter, Breadcrumb, Button, Section, Table } from '@mezzanine-ui/react';
 import ContentHeader from '@mezzanine-ui/react/ContentHeader';
 import styles from './page.module.scss';
 
 export default function ProductListPage(): JSX.Element {
   return (
-    // 第 1 層：page container — 無水平 padding，只負責垂直排列與 row-gap
     <div className={styles.page}>
-      {/* 第 2 層 a：PageHeader 直接掛在 page container 底下，貼齊版面 */}
-      <PageHeader>
-        <Breadcrumb items={[{ name: 'Home', href: '/' }, { name: 'Products' }]} />
-        <ContentHeader title="Product Management" description="管理所有商品">
-          <Button>Add Product</Button>
-        </ContentHeader>
-      </PageHeader>
+      {/* .content：PageHeader 與 Section 同在這一層，水平 padding 只在這裡決定 */}
+      <div className={styles.content}>
+        <PageHeader>
+          <Breadcrumb items={[{ name: 'Home', href: '/' }, { name: 'Products' }]} />
+          <ContentHeader title="Product Management" description="管理所有商品">
+            <Button>Add Product</Button>
+          </ContentHeader>
+        </PageHeader>
 
-      {/* 第 2 層 b：主要內容包一層 body wrapper，這裡才套水平 padding */}
-      <main className={styles.body}>
-        <Table columns={columns} dataSource={data} />
-      </main>
+        <Section>
+          <Table columns={columns} dataSource={data} />
+        </Section>
+      </div>
 
-      {/* 第 2 層 c：PageFooter 與 PageHeader 同層，border-top 才會滿版 */}
+      {/* PageFooter 在 .content 之外，border-top 才會滿版 */}
       <PageFooter actions={{ primaryButton: { children: 'Save' } }} />
     </div>
   );
@@ -220,30 +223,30 @@ export default function ProductListPage(): JSX.Element {
 .page {
   display: flex;
   flex-direction: column;
-  // ❌ 這裡永遠不加 padding-inline / padding-left / padding-right
-  row-gap: var(--mzn-spacing-gap-calm);
-  width: 100%;
   min-height: 100%;
+  width: 100%;
 }
 
-.body {
-  // ✅ 頁面裡唯一負責水平 gutter 的地方，值必須與 PageHeader 的水平 padding 相同
-  padding-inline: var(--mzn-spacing-padding-horizontal-spacious);
-  padding-block-end: var(--mzn-spacing-padding-vertical-spacious);
+.content {
   display: flex;
-  flex-direction: column;
-  row-gap: var(--mzn-spacing-gap-calm);
   flex: 1;
+  flex-direction: column;
   min-height: 0;
+  padding-block-end: var(--mzn-spacing-padding-vertical-spacious);
+  row-gap: var(--mzn-spacing-gap-calm);
+
+  // 預設為同色頁面（白底），不加水平 padding。
+  // 灰底頁面（Section 是看得見的卡片）在這裡加：
+  // padding-inline: var(--mzn-spacing-padding-horizontal-spacious);
 }
 ```
 
 逐層說明：
 
-- **`.page`（第 1 層）** — 只做「由上而下排列 + 區塊間距」。它**不能**有任何水平 padding，因為 `PageHeader` / `PageFooter` 自己已經有了；在這裡加就是雙層內縮的來源。`row-gap` 取代 `margin`，因為 `PageHeader` 的 `padding-bottom` 是 `0`，間距刻意留給 container 分配。
-- **`PageHeader` / `PageFooter`（第 2 層，直接子代）** — 必須是 `.page` 的直接子代。只要被任何有 `padding-inline` 的 wrapper 包住，header 會多縮一次、footer 的 `border-top` 與底色也會斷在兩側。
-- **`.body`（第 2 層）** — 唯一補 gutter 的地方，`padding-inline` 一律用 `--mzn-spacing-padding-horizontal-spacious`，與 `PageHeader` 同值，這樣表格 / 卡片 / 表單左緣才會對齊標題文字。`padding-block-end` 給頁尾內容留呼吸空間。內容之間的間距同樣用 `row-gap`，不要在子元素上加 `margin`。
-- **內容是 `Section` 時** — 要分清楚兩層 padding：**外側 gutter 仍由 `.body` 的 `padding-inline` 提供**（`Section` 是 `.body` 的子元素，少了它卡片會貼齊版面邊緣、也不會與 PageHeader 標題左緣對齊）；**內側 16px 則是 `Section` 自帶的**，所以不要再對 `Section` 本身或它的直接子元素補 padding。結果是：卡片左緣 = 標題文字左緣 = 16px，卡片內容再往內 16px。
+- **`.page`** — 只負責把 `.content` 與 `PageFooter` 由上而下排列，不加水平 padding。
+- **`.content`** — 水平 padding 的唯一決定處（規則 3）。`PageHeader`、`Tab` / `FilterArea`（main）、`Section` 都是它的直接子代，共用同一個水平基準，Section 內容左緣才會等於標題左緣。`row-gap` 取代 `margin`，因為 `PageHeader` 的 `padding-bottom` 是 `0`；內容之間的間距同樣用 `row-gap`。
+- **`PageFooter`** — `.page` 的直接子代、在 `.content` 之外（規則 5）。
+- **內容是 `Section` 時** — Section 內容左緣（外框 left + padding-left）= `PageHeader` 標題左緣。驗證時量「Section 內容左緣」，只量外框會漏掉雙層縮排。量測結果：白底 標題 256 / Section 外框 240 / 內容 256 / 外框與內容區左右距離 0；灰底（`.content` 加 padding）標題 272 / 外框 256 / 內容 272 / 左右距離 16。若在 `.content` 內再包一層只包 Section 的 wrapper 並加 `padding-inline`，內容會變 272 而標題仍是 256（白底）。
 
 搭配 `Layout` 時，整個骨架原封不動放進 `Layout.Main`（它不提供 padding，也不需要）：
 
@@ -256,16 +259,16 @@ export default function ProductListPage(): JSX.Element {
 </Layout>
 ```
 
-> 若專案頁面數量多、想避免每頁重抄這段 SCSS，可以把 `.page` / `.body` 抽成共用的 SCSS mixin（例如 `styles/_page-layout.scss` 提供 `@mixin page-root` / `@mixin page-body`），JSX 結構仍照上面明確寫出來。**不要**把 `PageHeader` 包進自訂容器元件再用 props 傳進去 — 那會讓頁面結構變得不透明。
+> 若專案頁面數量多、想避免每頁重抄這段 SCSS，可以把 `.page` / `.content` 抽成共用的 SCSS mixin（例如 `styles/_page-layout.scss` 提供 `@mixin page-root` / `@mixin page-content`），JSX 結構仍照上面明確寫出來。**不要**把 `PageHeader` 包進自訂容器元件再用 props 傳進去 — 那會讓頁面結構變得不透明。
 
 ### 自查清單（寫完頁面前逐項確認）
 
-- [ ] page container 沒有任何水平 padding？
-- [ ] `PageHeader` / `PageFooter` 是 page container 的**直接子代**，沒被 padded wrapper 包住？
-- [ ] 主要內容有獨立 wrapper 且 `padding-inline` 使用 `--mzn-spacing-padding-horizontal-spacious`（不是寫死 16px、也不是 24px）？
+- [ ] 頁面底色與 `Section` 底色相同嗎？相同 → `.content` 無水平 padding；不同（灰底卡片）→ `.content` 有 `padding-inline: horizontal-spacious`？
+- [ ] `PageHeader`、`Tab` / `FilterArea`（main）、`Section` 都是 `.content` 的直接子代，沒有只包住 `Section` 的 wrapper 另外加水平 padding？
+- [ ] `PageFooter` 在 `.content` 之外（`.page` 的直接子代），沒被 padded 容器包住？
 - [ ] 區塊間距靠 `row-gap`，沒有對 `PageHeader` 加 `margin-bottom`？
-- [ ] 內容是 `Section` 時，它有放在套了 `padding-inline` 的 `.body` 裡（不是直接掛在 `.page` 下貼邊），且**沒有**再幫 `Section` 自己補 padding？
-- [ ] 有用到 `FilterArea` / `Tab` 嗎？放在 `.page` 直接層就維持預設 `size="main"`（自帶 gutter）；放進 `.body` 或 `Section` 內就必須改 `size="sub"`，否則是 16 + 16 的雙層內縮？
+- [ ] 沒有自帶內距的內容（`Table`、表單）都放進 `Section`，且 `Section` 沒有被補 padding？量到的「Section 內容左緣（外框 left + padding-left）」等於 `PageHeader` 標題左緣？
+- [ ] `FilterArea` / `Tab` 在 `.content` 層維持預設 `size="main"`；放進 `Section` 內必須改 `size="sub"`，否則是 16 + 16 的雙層內縮？
 
 詳細範例與反例見 [references/PATTERNS.md → Page Body Alignment with PageHeader](references/PATTERNS.md#page-body-alignment-with-pageheader-重要--容易忽略)。
 
@@ -289,7 +292,7 @@ export default function ProductListPage(): JSX.Element {
    > —— **同樣是覆寫元件外觀**，而且更危險：它看起來像「只用了 design tokens」，實際上是在偽造元件的語意。
    >
    > 分清楚兩件事：
-   > - ✅ **用 design tokens** = 在**你自己的版面元素**上使用 `var(--mzn-spacing-*)`、`var(--mzn-color-*)`（例如 page body 的 `padding-inline`）
+   > - ✅ **用 design tokens** = 在**你自己的版面元素**上使用 `var(--mzn-spacing-*)`、`var(--mzn-color-*)`（例如 page body 的 `row-gap`）
    > - ❌ **重新定義 design tokens** = 在元件節點或其祖先上把 `--mzn-color-*` 指到別的值，藉此改變元件外觀
    >
    > 元件的語意色只能透過**元件自己的 prop**（`variant` / `severity` / `type`）選擇。
@@ -350,7 +353,7 @@ export default function ProductListPage(): JSX.Element {
 
 使用者在多個後台專案反覆糾正的問題整理在 [references/IMPLEMENTATION_CONVENTIONS.md](references/IMPLEMENTATION_CONVENTIONS.md)。目標是整個平台像同一個人做的；新頁面先找專案裡已確認做對的頁面當範本。交付前逐項確認：
 
-- [ ] 列表頁順序是 `PageHeader` → `Tab` → `FilterArea` → body wrapper 內的 `Section`；同層沒有兩層 `Tab`，第二層放 `Section` 的 `tab`？
+- [ ] 列表頁順序是 `PageHeader` → `Tab` → `FilterArea` → `Section`（皆為 `.content` 的直接子代）；同層沒有兩層 `Tab`，第二層放 `Section` 的 `tab`？
 - [ ] 篩選、表格、列操作的 input 與按鈕都是 `size="sub"`，並排元素之間有 gap、底部對齊？
 - [ ] Table：欄寬符合資料長度、只釘頭尾欄、排序／分頁／批次操作／空狀態都用 Table 與 `Pagination` 原生功能，沒有自刻「共 N 筆」或底部操作列？
 - [ ] 破壞性操作用 `destructive-*`；送出 API 的按鈕有 `loading`？

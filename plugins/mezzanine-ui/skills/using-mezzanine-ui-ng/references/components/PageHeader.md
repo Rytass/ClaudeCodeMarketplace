@@ -50,15 +50,19 @@ import { MznContentHeader } from '@mezzanine-ui/ng/content-header'; // 若有使
 </header>
 
 <!-- 頁腳通常配合 MznPageFooter 一起使用 -->
-<div class="page-layout">
-  <header mznPageHeader>
-    <nav mznBreadcrumb [items]="breadcrumb()"></nav>
-  </header>
+<div class="page">
+  <!-- .page__content 同時包住 PageHeader 與 Section，水平 padding 只在這裡決定 -->
+  <div class="page__content">
+    <header mznPageHeader>
+      <nav mznBreadcrumb [items]="breadcrumb()"></nav>
+    </header>
 
-  <main class="page-content">
-    <!-- 頁面主體 -->
-  </main>
+    <div mznSection>
+      <!-- 頁面主體 -->
+    </div>
+  </div>
 
+  <!-- PageFooter 在 .page__content 之外，border-top 才會滿版 -->
   <div mznPageFooter type="standard" supportingActionName="取消">
     <div actions>
       <button mznButton variant="base-primary" (click)="save()">儲存</button>
@@ -71,21 +75,26 @@ import { MznContentHeader } from '@mezzanine-ui/ng/content-header'; // 若有使
 import { Component, signal } from '@angular/core';
 import { MznPageHeader } from '@mezzanine-ui/ng/page-header';
 import { MznPageFooter } from '@mezzanine-ui/ng/page-footer';
+import { MznSection } from '@mezzanine-ui/ng/section';
 import { MznBreadcrumb } from '@mezzanine-ui/ng/breadcrumb';
 import { MznButton } from '@mezzanine-ui/ng/button';
 import type { BreadcrumbItemData } from '@mezzanine-ui/ng/breadcrumb';
 
 @Component({
   selector: 'app-product-edit',
-  imports: [MznPageHeader, MznPageFooter, MznBreadcrumb, MznButton],
+  imports: [MznPageHeader, MznPageFooter, MznSection, MznBreadcrumb, MznButton],
   template: `
-    <header mznPageHeader>
-      <nav mznBreadcrumb [items]="breadcrumb()"></nav>
-    </header>
-    <main><!-- content --></main>
-    <div mznPageFooter type="standard" supportingActionName="返回列表">
-      <div actions>
-        <button mznButton variant="base-primary" (click)="save()">儲存</button>
+    <div class="page">
+      <div class="page__content">
+        <header mznPageHeader>
+          <nav mznBreadcrumb [items]="breadcrumb()"></nav>
+        </header>
+        <div mznSection><!-- content --></div>
+      </div>
+      <div mznPageFooter type="standard" supportingActionName="返回列表">
+        <div actions>
+          <button mznButton variant="base-primary" (click)="save()">儲存</button>
+        </div>
       </div>
     </div>
   `,
@@ -113,19 +122,21 @@ export class ProductEditComponent {
 
 頁面骨架請遵循：
 
-1. **外層 container 不可加水平 padding** — `<header mznPageHeader>` 必須能貼齊版面邊緣。在外層加 `padding` / `padding-inline` 會造成 PageHeader 雙重內縮。
-2. **下方主要內容需用 wrapper 套上相同水平 padding** — 通常是 `padding-inline: var(--mzn-spacing-padding-horizontal-spacious)`，讓表格 / 卡片 / 表單的左緣對齊 `MznContentHeader` 的標題文字。
-3. **`mznPageFooter` 與 `mznPageHeader` 同層** — footer 也自帶 padding（`8px / 16px`）與 `border-top`，必須滿版，不可放進上述 body wrapper 內。
+1. **不變條件**：`mznPageHeader` 標題左緣 = `mznSection` 內容左緣。兩者各自帶 `horizontal-spacious`，放在同一個容器 `.page__content` 下就會對齊。
+2. **外側留白由 `.page__content` 統一決定，且要同時包住 `mznPageHeader` 與 `mznSection`** — 頁面與 Section 同色（白底）不加水平 padding；不同色（灰底卡片）加 `padding-inline: horizontal-spacious`。只包住 Section 的 wrapper 不單獨加水平 padding，否則 Section 內容多縮 16px；表格 / 表單等無自帶內距的內容放進 `mznSection`。
+3. **`mznPageFooter` 放在 `.page__content` 之外** — footer 也自帶 padding（`8px / 16px`）與 `border-top`，必須滿版，不可放進 `mznSection` 或有水平 padding 的容器內。
 4. **垂直間距用 container 的 `row-gap`** — `padding-bottom` 是 `0`（刻意留給 container 分配），建議 `row-gap: var(--mzn-spacing-gap-calm)`；不要補 `margin-bottom`。
 
 ```html
 <!-- ✅ 正確 -->
-<div class="page">                          <!-- 無水平 padding，row-gap 分隔區塊 -->
-  <header mznPageHeader>...</header>        <!-- 自己貼邊 -->
-  <main class="page__body">                 <!-- 套水平 padding 對齊 -->
-    <div mznTable ...></div>
-  </main>
-  <div mznPageFooter>...</div>              <!-- 同層貼邊，border-top 滿版 -->
+<div class="page">
+  <div class="page__content">               <!-- 水平 padding 只在此決定；row-gap 分隔區塊 -->
+    <header mznPageHeader>...</header>
+    <div mznSection>                        <!-- 自帶內距 -->
+      <div mznTable ...></div>
+    </div>
+  </div>
+  <div mznPageFooter>...</div>              <!-- 在 .page__content 之外，border-top 滿版 -->
 </div>
 ```
 
@@ -133,12 +144,16 @@ export class ProductEditComponent {
 .page {
   display: flex;
   flex-direction: column;
-  row-gap: var(--mzn-spacing-gap-calm);
 }
 
-.page__body {
-  padding-inline: var(--mzn-spacing-padding-horizontal-spacious);
+.page__content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   padding-block-end: var(--mzn-spacing-padding-vertical-spacious);
+  row-gap: var(--mzn-spacing-gap-calm);
+  // 同色頁面不加水平 padding；灰底頁面加：
+  // padding-inline: var(--mzn-spacing-padding-horizontal-spacious);
 }
 ```
 

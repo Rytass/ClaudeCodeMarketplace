@@ -9,7 +9,7 @@
 Section container component for composing `ContentHeader`, `FilterArea`, `Tab`, and other sub-components to build structured page sections. The passed `contentHeader` and `filterArea` automatically receive `size="sub"`.
 
 > **Aliases** — Panel · Fieldset · Well · Card（作為頁面區塊時）· 區塊 · 卡片式區塊 · Figma `Section / *`
-> **Not for** — 圖文卡片／商品卡（用 [`Card`](Card.md) 家族）。`Section` 自帶 16px 內距與底色，**不要再幫它補 padding**，外側 gutter 由 page body wrapper 提供。
+> **Not for** — 圖文卡片／商品卡（用 [`Card`](Card.md) 家族）。`Section` 自帶 16px 內距與底色，**不要再幫它補 padding**；外側留白由頁面的 `.content` 決定（見下方版面 padding 契約）。
 
 > **ContentHeader note**: `ContentHeader` is not exported from the `@mezzanine-ui/react` main entry and never has been — verified against the published `src/index.ts` of every release from 1.0.0 through 1.11.0. It is not removed, and it carries no `@deprecated` marker in source. However, it **remains internally required** by Section's `contentHeader` prop — runtime validation rejects any other component type. Import `ContentHeader` via the sub-path `@mezzanine-ui/react/ContentHeader` and continue using it as shown in the examples below. See [ContentHeader.md](ContentHeader.md) for details.
 
@@ -331,10 +331,10 @@ Passing non-matching components will output a console warning, e.g.:
 
 > **版面 padding 契約**：`Section` 自帶 `padding: vertical-spacious horizontal-spacious`（預設 16px、compact 12/14px）、圓角與卡片底色，但**沒有 margin**。
 >
-> - **外側**：`Section` 必須放在套了 `padding-inline: var(--mzn-spacing-padding-horizontal-spacious)` 的 main content wrapper 內；直接掛在無水平 padding 的 page container 下會**貼齊版面邊緣**，且無法與 `PageHeader` 標題文字對齊。
+> - **外側**：與 `PageHeader` 放在同一個 `.content` 內。頁面與 Section 同色（白底）時 `.content` 不加水平 padding；不同色（灰底，Section 是看得見的卡片）時 `.content` 加 `padding-inline: horizontal-spacious`，卡片不貼邊。只包住 Section 的 wrapper 不單獨加水平 padding，否則 Section 內容比標題多縮 16px。沒有自帶內距的內容（`Table`、表單）一律放進 `Section`。驗證時量「Section 內容左緣（外框 left + padding-left）」。
 > - **內側**：卡片內距由元件自己提供，**不要**再對 `Section` 或它的直接子元素補 padding。
 >
-> 對齊結果：卡片左緣 = `PageHeader` 標題文字左緣（16px），卡片內容再內縮 16px。詳見 [PATTERNS.md → Page Body Alignment with PageHeader](../PATTERNS.md#page-body-alignment-with-pageheader-重要--容易忽略)。
+> 對齊結果：Section 內容左緣 = `PageHeader` 標題文字左緣（量測：白底 256 / 256，灰底 272 / 272）。詳見 [PATTERNS.md → Page Body Alignment with PageHeader](../PATTERNS.md#page-body-alignment-with-pageheader-重要--容易忽略)。
 
 1. **Use designated components**: `contentHeader`, `filterArea`, `tab` only accept their corresponding Mezzanine components; do not pass custom components.
 2. **Automatic size adjustment**: Section automatically sets `contentHeader` and `filterArea` to `size="sub"`; no manual specification needed.
