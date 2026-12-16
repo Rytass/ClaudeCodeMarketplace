@@ -219,16 +219,18 @@ import ContentHeader from '@mezzanine-ui/react/ContentHeader';
 `PageHeader` 內建水平/垂直 padding（CSS：`padding: spacious spacious 0`，水平對應 `--mzn-spacing-padding-horizontal-spacious`，預設 16px / compact 14px）。**這個 padding 從 React props 上看不到**，因此頁面骨架要遵循：
 
 1. **外層 container 不可加水平 padding** — `PageHeader` 必須能貼齊版面邊緣。在外層加 `padding` / `padding-inline` 會造成 PageHeader 雙重內縮。
-2. **下方主要內容需用 wrapper 套上相同水平 padding** — 通常是 `padding-inline: var(--mzn-spacing-padding-horizontal-spacious)`，讓表格 / 卡片 / 表單的左緣對齊 PageHeader 的標題文字。
-3. **`PageFooter` 與 `PageHeader` 同層** — `PageFooter` 也自帶 padding（`8px / 16px`）與 `border-top`，必須滿版，不可放進上述 body wrapper 內。
+2. **下方主要內容的 wrapper 也不加水平 padding** — `Section` 自帶 `horizontal-spacious` 內距，表格 / 表單等無自帶內距的內容放進 `Section`，左緣才會對齊 PageHeader 的標題文字；wrapper 加了 `padding-inline` 會讓 Section 內容多縮 16px。
+3. **`PageFooter` 與 `PageHeader` 同層** — `PageFooter` 也自帶 padding（`8px / 16px`）與 `border-top`，必須滿版，不可放進 `Section` 等有水平 padding 的容器內。
 4. **垂直間距用 container 的 `row-gap`** — `PageHeader` 的 `padding-bottom` 是 `0`（刻意留給 container 分配），建議 `row-gap: var(--mzn-spacing-gap-calm)`；不要補 `margin-bottom`。
 
 ```tsx
 // ✅ 正確
 <div className={styles.page}>             {/* 無水平 padding，row-gap 分隔區塊 */}
   <PageHeader>...</PageHeader>            {/* 自己貼邊 */}
-  <main className={styles.body}>          {/* 套水平 padding 對齊 */}
-    <Table ... />
+  <main className={styles.body}>          {/* 只做垂直排列，無水平 padding */}
+    <Section>                             {/* 自帶 gutter */}
+      <Table ... />
+    </Section>
   </main>
   <PageFooter ... />                      {/* 同層貼邊，border-top 滿版 */}
 </div>
@@ -242,7 +244,7 @@ import ContentHeader from '@mezzanine-ui/react/ContentHeader';
 }
 
 .body {
-  padding-inline: var(--mzn-spacing-padding-horizontal-spacious);
+  // 不加 padding-inline：gutter 由 PageHeader 與 Section 自帶
   padding-block-end: var(--mzn-spacing-padding-vertical-spacious);
 }
 ```
@@ -290,7 +292,7 @@ import ContentHeader from '@mezzanine-ui/react/ContentHeader';
 
 6. **外層 container 加水平 padding 導致 PageHeader 雙重內縮**
    - ❌ 誤：`<div style={{ padding: 24 }}><PageHeader />...</div>` → PageHeader 比版面少 24px + 內建 16px
-   - ✅ 正確：外層 container 不加水平 padding，下方內容用 wrapper 套 `padding-inline: var(--mzn-spacing-padding-horizontal-spacious)` 對齊
+   - ✅ 正確：外層 container 不加水平 padding，body wrapper 同樣不加水平 padding，無自帶內距的內容放進 `Section`
    - 影響：標題文字與下方表格 / 表單左緣會錯開，視覺破裂
 
 7. **PageHeader 內的按鈕無法縮成 `sub`**

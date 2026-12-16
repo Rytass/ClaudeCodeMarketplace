@@ -21,8 +21,8 @@
 
 結構與 padding 數值以 SKILL.md〈Page Layout Skeleton〉為準，這裡只列實際最常出錯的地方。
 
-- **列表頁的標準順序**：`PageHeader` → 頁層級 `Tab`（若有）→ 頁層級 `FilterArea` → body wrapper 內的 `Section`（內放 `Table`）。這幾個都是 page container 的直接子代，間距靠 container 的 `row-gap`。
-- **`Section` 外面一定要有 body wrapper 提供左右 gutter**，數值與 `PageHeader`／`FilterArea` 相同（`--mzn-spacing-padding-horizontal-spacious`），白底卡片左緣才會對齊標題與篩選列。包之前先檢查原本的元素有沒有自己的 padding，有就移除，不要疊成兩層。
+- **列表頁的標準順序**：`PageHeader` → 頁層級 `Tab`（若有）→ 頁層級 `FilterArea` → `Section`（內放 `Table`，可放在無水平 padding 的 body wrapper 內）。這幾個都是 page container 的直接子代，間距靠 container 的 `row-gap`。
+- **page container 與 body wrapper 都不加水平 padding**：`Section` 與 `PageHeader`／`FilterArea` 一樣自帶 `horizontal-spacious` 內距，直接貼齊內容區，Section 內容左緣才會對齊標題與篩選列。body wrapper 若保留，只負責垂直排列。沒有自帶內距的內容（`Table`、表單）一律放進 `Section`。驗證時量「Section 內容左緣（外框 left + padding-left）」，量外框會漏掉雙層縮排。
 - **篩選整張表的 `FilterArea` 放在頁層級**（`size="main"`），不要塞進 `Section`。只有「屬於某一個 Section 的篩選」才用 `Section` 的 `filterArea` prop 傳入（Section 會自動改成 `sub`）。
 - **同一層級不能有兩層 `Tab`**。第二層分頁放進 `Section` 的 `tab` prop，讓 Section 把它包起來。
 - `Section` 內的 tab、table、pagination 之間要有間距，用 wrapper 的 `row-gap`，不要讓元素貼在一起；`Pagination` 與表格之間、並排按鈕之間都要有 gap。

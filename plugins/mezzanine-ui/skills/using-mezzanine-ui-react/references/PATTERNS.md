@@ -26,10 +26,10 @@ Common UI pattern implementation examples.
 
 1. **頁面最外層 container 不可加水平 padding** — 讓 `PageHeader` 自己貼齊版面邊緣，padding 由元件內建提供。
 2. **`PageHeader` / `PageFooter` 直接掛在最外層 column** — `PageFooter` 同樣自帶 padding（`vertical-base horizontal-spacious`，預設 8px / 16px）並帶 `border-top` 與底色，必須滿版，不可放進有 padding 的 wrapper。
-3. **下方主要內容必須包一層 wrapper，套用與 PageHeader 相同的水平 padding** — 通常是 `padding-inline: var(--mzn-spacing-padding-horizontal-spacious)`，讓內容文字左緣對齊 PageHeader 的標題文字。
+3. **下方主要內容的 wrapper 同樣不加水平 padding** — `Section` 自帶 `horizontal-spacious` 內距，沒有自帶內距的內容（`Table`、表單）一律放進 `Section`，內容左緣才會對齊 PageHeader 的標題文字。wrapper 若保留，只負責垂直排列（`row-gap`、`padding-block-end`）。
 4. **垂直間距靠 container 的 `row-gap`** — `PageHeader` 的 `padding-bottom` 刻意為 `0`，區塊分隔由 container 分配（建議 `var(--mzn-spacing-gap-calm)`）；不要對 `PageHeader` 補 `margin-bottom`。
 
-> 內容若使用 `Section`：**外側 gutter 仍要靠 body wrapper 的 `padding-inline`**（`Section` 沒有 margin，直接掛在無 padding 的 page container 下會貼齊版面邊緣）；`Section` 自帶的 `vertical-spacious horizontal-spacious`（16px）是**卡片內側**的 padding，因此不要再對 `Section` 本身或它的直接子元素補 padding。最終對齊：卡片左緣 = PageHeader 標題文字左緣（16px），卡片內容再內縮 16px。
+> `Section` 自帶 `vertical-spacious horizontal-spacious`（16px），**這就是它的 gutter**：直接貼齊內容區，Section 內容左緣 = PageHeader 標題文字左緣。不要在外層（page container 或 body wrapper）再加 `padding-inline`，否則 Section 內容比標題多縮 16px（Angular rc.31 實測：標題 256px、Section 內容 272px）。Section 底色與頁面背景相同，看不出卡片邊界，所以驗證要量「Section 內容左緣（外框 left + padding-left）」，量外框會漏掉雙層縮排。
 
 | 元件                     | 生效條件                                     | host padding                                                             | default       | compact       |
 | ------------------------ | -------------------------------------------- | ------------------------------------------------------------------------ | ------------- | ------------- |
@@ -38,17 +38,17 @@ Common UI pattern implementation examples.
 | `FilterArea`             | `size="main"`（預設）                        | `padding-inline: horizontal-spacious` + `padding-top: vertical-spacious` | `16 / top 16` | `14 / top 12` |
 | `Tab`                    | `size="main"`（預設）+ horizontal            | `vertical-spacious horizontal-spacious 0`                                | `16 / 16 / 0` | `12 / 14 / 0` |
 | `Tab`                    | `size="main"` + vertical                     | `0 0 0 horizontal-spacious`                                              | `left 16`     | `left 14`     |
-| `Section`                | 無條件（**卡片**，需外層 wrapper 給 gutter） | `vertical-spacious horizontal-spacious`                                  | `16 / 16`     | `12 / 14`     |
+| `Section`                | 無條件（**卡片**，自帶 gutter） | `vertical-spacious horizontal-spacious`                                  | `16 / 16`     | `12 / 14`     |
 | `Layout` / `Layout.Main` | —                                            | 無                                                                       | —             | —             |
 
-> **`size="main"` = 頁面級、自帶 gutter、必須貼邊；`size="sub"` = 放在 `Section` 內、無外距。** `FilterArea` 與 `Tab` 的預設值都是 `main`，把它們放進套了 `padding-inline` 的 body wrapper 而沒改成 `sub`，就是 16 + 16 的雙層內縮。`Section` 會自動把 `contentHeader` / `filterArea` 改寫成 `sub`，並把 main size 的 `Tab` padding 歸零。
+> **`size="main"` = 頁面級、自帶 gutter、必須貼邊；`size="sub"` = 放在 `Section` 內、無外距。** `FilterArea` 與 `Tab` 的預設值都是 `main`，放進 `Section` 內而沒改成 `sub`，就是 16 + 16 的雙層內縮；放在 page container 或（無水平 padding 的）body wrapper 層則用 `main`。`Section` 會自動把 `contentHeader` / `filterArea` 改寫成 `sub`，並把 main size 的 `Tab` padding 歸零。
 
 ```tsx
 // ContentHeader 從未在主入口匯出（一直是 sub-path only），但 PageHeader / Section 仍要求其作為必要子元件，
 // 需改由 sub-path 匯入（詳見 references/components/ContentHeader.md 的說明）
 import ContentHeader from '@mezzanine-ui/react/ContentHeader';
 
-// ✅ 正確：外層無 padding，PageHeader 直接貼邊；內容用 wrapper 對齊
+// ✅ 正確：外層與 body wrapper 都無水平 padding；Section 自帶 gutter
 function ProductListPage() {
   return (
     <div className={styles.page}>
@@ -60,8 +60,10 @@ function ProductListPage() {
       </PageHeader>
 
       <main className={styles.body}>
-        <Table columns={columns} dataSource={data} />
-        <Pagination {...pagination} />
+        <Section>
+          <Table columns={columns} dataSource={data} />
+          <Pagination {...pagination} />
+        </Section>
       </main>
 
       {/* PageFooter 同樣自帶 padding，與 PageHeader 一樣掛在最外層貼齊版面 */}
@@ -84,8 +86,7 @@ function ProductListPage() {
 }
 
 .body {
-  // ✅ 對齊 PageHeader 的水平 padding，讓表格 / 卡片左緣對齊標題文字
-  padding-inline: var(--mzn-spacing-padding-horizontal-spacious);
+  // ❌ 不加 padding-inline：Section 自帶 horizontal-spacious，再加會多縮 16px
   padding-block-end: var(--mzn-spacing-padding-vertical-spacious);
   display: flex;
   flex-direction: column;
@@ -101,26 +102,34 @@ function ProductListPage() {
   <Table ... />
 </div>
 
-// ❌ 反例 2：外層拿掉 padding 了，但下方內容沒有 wrapper
+// ❌ 反例 2：表格直接放在 page 下、沒有放進 Section
 <div className={styles.page}>
   <PageHeader>...</PageHeader>
-  <Table ... />                    {/* 表格貼齊版面，比 PageHeader 標題左緣少 16px */}
+  <Table ... />                    {/* 表格沒有自帶內距，貼齊版面，比標題左緣少 16px；應放進 Section */}
 </div>
 
-// ❌ 反例 3：PageFooter 被塞進有 padding 的 body wrapper
+// ❌ 反例 3：PageFooter 被塞進有 padding 的容器（如 Section）
 <div className={styles.page}>
   <PageHeader>...</PageHeader>
-  <div className={styles.body}>
+  <Section>
     <Table ... />
     <PageFooter ... />             {/* border-top 沒有滿版，兩側各縮 16px */}
-  </div>
+  </Section>
+</div>
+
+// ❌ 反例 3b：body wrapper 加了 padding-inline，Section 內容比標題多縮 16px
+<div className={styles.page}>
+  <PageHeader>...</PageHeader>
+  <main style={{ paddingInline: 16 }}>   {/* 標題 256px、Section 內容 272px */}
+    <Section>...</Section>
+  </main>
 </div>
 
 // ❌ 反例 4：用 margin 補間距
 <PageHeader style={{ marginBottom: 24 }}>...</PageHeader>  {/* 應改用 container row-gap */}
 ```
 
-> **為什麼這個 pattern 容易被忽略**：`PageHeader` 的 padding 由元件內部 CSS 注入，從 React props / TypeScript 型別上看不出來。代理或開發者不檢查 SCSS 原始碼時，自然會在外層 container 套上一致的 padding，反而造成視覺錯位。**規則的心智模型**：水平 gutter 只有一個來源 — 頁面級元件自帶（`PageHeader` / `PageFooter` / `Section`），其餘內容由 body wrapper 補上同值 `padding-inline`。
+> **為什麼這個 pattern 容易被忽略**：`PageHeader` 的 padding 由元件內部 CSS 注入，從 React props / TypeScript 型別上看不出來。代理或開發者不檢查 SCSS 原始碼時，自然會在外層 container 套上一致的 padding，反而造成視覺錯位。**規則的心智模型**：水平 gutter 只有一個來源 — 頁面級元件自帶（`PageHeader` / `PageFooter` / `Section` 等）。任何外層 wrapper 都不補 `padding-inline`；沒有自帶內距的內容放進 `Section`。
 
 ### Full Page Layout + Right Panel
 
@@ -136,6 +145,7 @@ import {
   PageHeader,
   Breadcrumb,
   Button,
+  Section,
   Table,
 } from '@mezzanine-ui/react';
 import ContentHeader from '@mezzanine-ui/react/ContentHeader';
@@ -172,12 +182,14 @@ function AppWithRightPanel(): JSX.Element {
             </ContentHeader>
           </PageHeader>
 
-          {/* body wrapper：唯一負責水平 gutter 的地方 */}
+          {/* body wrapper：只做垂直排列，不加水平 padding */}
           <main className={styles.body}>
-            <Table
-              columns={columns}
-              dataSource={data}
-            />
+            <Section>
+              <Table
+                columns={columns}
+                dataSource={data}
+              />
+            </Section>
           </main>
         </div>
       </Layout.Main>

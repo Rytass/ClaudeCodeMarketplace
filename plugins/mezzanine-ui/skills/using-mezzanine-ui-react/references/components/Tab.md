@@ -109,7 +109,7 @@ type TabsChild = ReactElement<TabItemProps>;
 
 - **`size="main"`（頁面級分頁）** — 必須是 page container 的**直接子代**，與 `PageHeader` 同層貼齊版面。
 - **`size="sub"`（Section 內的分頁）** — host 無 padding，只有 `__item` 有較緊湊的內距。透過 `Section` 的 `tab` prop 傳入時，Section 另有 `> .mzn-tab--horizontal.mzn-tab--main { padding: 0 }` 會把 main size 的 padding 歸零。
-- 放進套了 `padding-inline` 的 body wrapper 時要改 `size="sub"`，否則是 16 + 16 的雙層內縮。
+- 放在 page container 或（無水平 padding 的）body wrapper 層用 `main`；放進 `Section` 內時要改 `size="sub"`，否則是 16 + 16 的雙層內縮。
 
 詳見 SKILL.md → **Page Layout Skeleton (必讀 — 版面 padding 契約)**。
 
