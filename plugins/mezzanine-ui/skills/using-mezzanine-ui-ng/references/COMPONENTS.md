@@ -535,7 +535,7 @@ Shows overflow tags in a tooltip when count exceeds available space.
 | `boundaryCount`     | `number`  | `1`     | Pages shown at each boundary        |
 | `siblingCount`      | `number`  | `1`     | Pages shown around current          |
 
-**Outputs**: `pageChange: number`, `pageSizeChange: number`
+**Outputs**: `pageChanged: number`, `pageSizeChanged: number`
 
 ```html
 <div
@@ -544,7 +544,7 @@ Shows overflow tags in a tooltip when count exceeds available space.
   [current]="page()"
   [pageSize]="10"
   [showJumper]="true"
-  (pageChange)="page.set($event)"
+  (pageChanged)="page.set($event)"
 ></div>
 ```
 

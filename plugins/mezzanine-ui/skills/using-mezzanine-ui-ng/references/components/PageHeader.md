@@ -50,15 +50,19 @@ import { MznContentHeader } from '@mezzanine-ui/ng/content-header'; // 若有使
 </header>
 
 <!-- 頁腳通常配合 MznPageFooter 一起使用 -->
-<div class="page-layout">
-  <header mznPageHeader>
-    <nav mznBreadcrumb [items]="breadcrumb()"></nav>
-  </header>
+<div class="page">
+  <!-- .page__content 同時包住 PageHeader 與 Section，水平 padding 只在這裡決定 -->
+  <div class="page__content">
+    <header mznPageHeader>
+      <nav mznBreadcrumb [items]="breadcrumb()"></nav>
+    </header>
 
-  <main class="page-content">
-    <!-- 頁面主體 -->
-  </main>
+    <div mznSection>
+      <!-- 頁面主體 -->
+    </div>
+  </div>
 
+  <!-- PageFooter 在 .page__content 之外，border-top 才會滿版 -->
   <div mznPageFooter type="standard" supportingActionName="取消">
     <div actions>
       <button mznButton variant="base-primary" (click)="save()">儲存</button>
@@ -71,21 +75,26 @@ import { MznContentHeader } from '@mezzanine-ui/ng/content-header'; // 若有使
 import { Component, signal } from '@angular/core';
 import { MznPageHeader } from '@mezzanine-ui/ng/page-header';
 import { MznPageFooter } from '@mezzanine-ui/ng/page-footer';
+import { MznSection } from '@mezzanine-ui/ng/section';
 import { MznBreadcrumb } from '@mezzanine-ui/ng/breadcrumb';
 import { MznButton } from '@mezzanine-ui/ng/button';
 import type { BreadcrumbItemData } from '@mezzanine-ui/ng/breadcrumb';
 
 @Component({
   selector: 'app-product-edit',
-  imports: [MznPageHeader, MznPageFooter, MznBreadcrumb, MznButton],
+  imports: [MznPageHeader, MznPageFooter, MznSection, MznBreadcrumb, MznButton],
   template: `
-    <header mznPageHeader>
-      <nav mznBreadcrumb [items]="breadcrumb()"></nav>
-    </header>
-    <main><!-- content --></main>
-    <div mznPageFooter type="standard" supportingActionName="返回列表">
-      <div actions>
-        <button mznButton variant="base-primary" (click)="save()">儲存</button>
+    <div class="page">
+      <div class="page__content">
+        <header mznPageHeader>
+          <nav mznBreadcrumb [items]="breadcrumb()"></nav>
+        </header>
+        <div mznSection><!-- content --></div>
+      </div>
+      <div mznPageFooter type="standard" supportingActionName="返回列表">
+        <div actions>
+          <button mznButton variant="base-primary" (click)="save()">儲存</button>
+        </div>
       </div>
     </div>
   `,

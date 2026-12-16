@@ -53,7 +53,7 @@ Common UI pattern implementation examples.
 | `Section`                | 無條件（**卡片**，自帶內距） | `vertical-spacious horizontal-spacious`                                  | `16 / 16`     | `12 / 14`     |
 | `Layout` / `Layout.Main` | —                                            | 無                                                                       | —             | —             |
 
-> **`size="main"` = 頁面級、自帶 gutter、必須貼邊；`size="sub"` = 放在 `Section` 內、無外距。** `FilterArea` 與 `Tab` 的預設值都是 `main`，放進 `Section` 內而沒改成 `sub`，就是 16 + 16 的雙層內縮；放在 `.content` 層則用 `main`。`Section` 會自動把 `contentHeader` / `filterArea` 改寫成 `sub`，並把 main size 的 `Tab` padding 歸零。
+> **`size="main"` = 頁面級、自帶 gutter；`size="sub"` = 放在 `Section` 內、無外距。** `FilterArea` 與 `Tab` 的預設值都是 `main`，放進 `Section` 內而沒改成 `sub`，就是 16 + 16 的雙層內縮；放在 `.content` 層則用 `main`。`Section` 會自動把 `contentHeader` / `filterArea` 改寫成 `sub`，並把 main size 的 `Tab` padding 歸零。
 
 ```tsx
 // ContentHeader 從未在主入口匯出（一直是 sub-path only），但 PageHeader / Section 仍要求其作為必要子元件，
@@ -73,8 +73,11 @@ function ProductListPage() {
         </PageHeader>
 
         <Section>
-          <Table columns={columns} dataSource={data} />
-          <Pagination {...pagination} />
+          {/* Table 與 Pagination 之間用 wrapper 的 row-gap 隔開 */}
+          <div className={styles.sectionBody}>
+            <Table columns={columns} dataSource={data} />
+            <Pagination {...pagination} />
+          </div>
         </Section>
       </div>
 
@@ -102,6 +105,13 @@ function ProductListPage() {
 
   // 同色頁面（白底）不加水平 padding。灰底頁面在這裡加：
   // padding-inline: var(--mzn-spacing-padding-horizontal-spacious);
+}
+
+// Section 內 Table 與 Pagination 的間距
+.sectionBody {
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--mzn-spacing-gap-calm);
 }
 ```
 

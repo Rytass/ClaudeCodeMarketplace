@@ -158,7 +158,7 @@ export const appConfig: ApplicationConfig = {
 6. **垂直間距靠 `row-gap`** — `mznPageHeader` 的 `padding-bottom` 刻意為 `0`，區塊分隔由容器分配（建議 `var(--mzn-spacing-gap-calm)`）；不要補 `margin-bottom`。
 7. 專案已有明確的頁面間距規則時以專案為準，同一專案只用一種。
 
-> 量測（React 1.13.2，側欄 240px；Angular 共用同一份 core SCSS）：
+> 量測（React 1.13.2，側欄 240px）。Angular rc.31 實測：標題文字白底 258 / 灰底 274，Section 內容 256 / 272，多出的 2px 來自 `MznContentHeader` 一律渲染的空返回鈕容器與間距，容許這 2px，不要補樣式去修：
 >
 > | 頁面底色  | `.page__content` 水平 padding | 標題左緣 | Section 外框左緣 | Section 內容左緣 | 外框與內容區左右距離 |
 > | --------- | ----------------------------- | -------- | ---------------- | ---------------- | -------------------- |
@@ -177,7 +177,7 @@ export const appConfig: ApplicationConfig = {
 | `[mznSection]`                    | 無條件（**卡片**，自帶 gutter） | `vertical-spacious horizontal-spacious`                                  | `16 / 16`     | `12 / 14`     |
 | `[mznLayout]` / `[mznLayoutMain]` | —                                            | 無                                                                       | —             | —             |
 
-> **`size="main"` = 頁面級、自帶 gutter、必須貼邊；`size="sub"` = 放在 `[mznSection]` 內、無外距。** `[mznFilterArea]` 與 `[mznTabs]` 的 `size` input 預設值都是 `'main'`，放進 `[mznSection]` 內而沒改成 `size="sub"`，就是 16 + 16 的雙層內縮；放在 `.page__content` 層則用 `main`。`[mznSection]` 另有 `> .mzn-tab--horizontal.mzn-tab--main { padding: 0 }`，會把投射進來的 main size Tabs padding 歸零。
+> **`size="main"` = 頁面級、自帶 gutter；`size="sub"` = 放在 `[mznSection]` 內、無外距。** `[mznFilterArea]` 與 `[mznTabs]` 的 `size` input 預設值都是 `'main'`，放進 `[mznSection]` 內而沒改成 `size="sub"`，就是 16 + 16 的雙層內縮；放在 `.page__content` 層則用 `main`。`[mznSection]` 另有 `> .mzn-tab--horizontal.mzn-tab--main { padding: 0 }`，會把投射進來的 main size Tabs padding 歸零。
 
 ```html
 <!-- ✅ 正確：.page__content 同時包住 PageHeader 與 Section；PageFooter 在 .page__content 之外 -->
@@ -186,16 +186,19 @@ export const appConfig: ApplicationConfig = {
     <header mznPageHeader>
       <nav mznBreadcrumb [items]="breadcrumb()"></nav>
       <header mznContentHeader title="商品管理" description="管理所有商品">
-        <div actions>
+        <div contentHeaderActions>
           <button mznButton variant="base-primary" (click)="create()">新增</button>
         </div>
       </header>
     </header>
 
     <div mznSection>
-      <div mznTable [columns]="columns" [dataSource]="data()"></div>
-      <div mznPagination [total]="total()" [current]="page()"
-           (pageChange)="onPageChange($event)"></div>
+      <!-- Table 與 Pagination 之間用 wrapper 的 row-gap 隔開 -->
+      <div class="page__section-body">
+        <div mznTable [columns]="columns" [dataSource]="data()"></div>
+        <div mznPagination [total]="total()" [current]="page()"
+             (pageChanged)="onPageChange($event)"></div>
+      </div>
     </div>
   </div>
 
@@ -224,6 +227,13 @@ export const appConfig: ApplicationConfig = {
 
     // 同色頁面（白底）不加水平 padding。灰底頁面在這裡加：
     // padding-inline: var(--mzn-spacing-padding-horizontal-spacious);
+  }
+
+  // Section 內 Table 與 Pagination 的間距
+  &__section-body {
+    display: flex;
+    flex-direction: column;
+    row-gap: var(--mzn-spacing-gap-calm);
   }
 }
 ```
@@ -901,7 +911,7 @@ import { TableColumn, TableDataSource } from '@mezzanine-ui/core/table';
         [total]="total()"
         [current]="currentPage()"
         [pageSize]="pageSize"
-        (pageChange)="onPageChange($event)"
+        (pageChanged)="onPageChange($event)"
       ></div>
     </div>
   `,
@@ -974,7 +984,7 @@ protected loadData(page: number): void {
   [current]="currentPage()"
   [pageSize]="pageSize"
   [showJumper]="true"
-  (pageChange)="onPageChange($event)"
+  (pageChanged)="onPageChange($event)"
 ></div>
 ```
 

@@ -262,7 +262,7 @@ export class ExamplePage {
 | `[mznPageHeader]` | 無條件                                  | `vertical-spacious horizontal-spacious 0`                                | `16 / 16 / 0` | `12 / 14 / 0` | **bottom 為 0**，區塊間距靠 container `row-gap`   |
 | `[mznPageFooter]` | 無條件                                  | `vertical-base horizontal-spacious`                                      | `8 / 16`      | `4 / 14`      | 另有 `border-top` 與底色，必須整條貼齊版面        |
 | `[mznFilterArea]` | `size="main"`（**預設值**）             | `padding-inline: horizontal-spacious` + `padding-top: vertical-spacious` | `16 / top 16` | `14 / top 12` | 與 PageHeader 同構，同樣沒有 bottom padding       |
-| `[mznTabs]`       | `size="main"`（**預設值**）+ horizontal | `vertical-spacious horizontal-spacious 0`                                | `16 / 16 / 0` | `12 / 14 / 0` | 底線 `::before` 為 `inset: 0`，需滿版才不會被截斷 |
+| `[mznTabs]`       | `size="main"`（**預設值**）+ horizontal | `vertical-spacious horizontal-spacious 0`                                | `16 / 16 / 0` | `12 / 14 / 0` | 底線 `::before` 為 `inset: 0`，撐滿所在容器寬度（白底滿版，灰底與卡片同寬） |
 | `[mznTabs]`       | `size="main"` + vertical                | `0 0 0 horizontal-spacious`                                              | `left 16`     | `left 14`     | 只有左側                                          |
 
 > **`size="main"` vs `size="sub"` 是判斷關鍵**：`main` = 直接放在頁面骨架、自帶 gutter；`sub` = 放在 `mznSection` 內、**沒有**外距（由 Section 的 padding 負責）。`mznSection` 會用 `> .mzn-tab--horizontal.mzn-tab--main { padding: 0 }` 把 main size 的 Tabs padding 歸零。**`mznFilterArea` 與 `mznTabs` 的 `size` input 預設值都是 `'main'`**（`filter-area.component.ts` / `tabs.component.ts`）— 放進 `mznSection` 內卻忘了改 `size="sub"`，會與 Section 自帶的內距疊成雙層內縮；放在 `.page__content` 層則維持 `main`。
@@ -320,7 +320,7 @@ Mezzanine **沒有**提供負責頁面 gutter 的容器 — `mznLayout` / `mznLa
     <header mznPageHeader>
       <nav mznBreadcrumb [items]="breadcrumb()"></nav>
       <header mznContentHeader title="商品管理" description="管理所有商品">
-        <div actions>
+        <div contentHeaderActions>
           <button mznButton variant="base-primary" (click)="create()">新增</button>
         </div>
       </header>
@@ -369,7 +369,7 @@ Mezzanine **沒有**提供負責頁面 gutter 的容器 — `mznLayout` / `mznLa
 - **`.page`** — 只負責把 `.page__content` 與 `mznPageFooter` 由上而下排列，不加水平 padding。
 - **`.page__content`** — 水平 padding 的唯一決定處（規則 3）。`mznPageHeader`、`mznTabs` / `mznFilterArea`（main）、`mznSection` 都是它的直接子代，共用同一個水平基準，Section 內容左緣才會等於標題左緣。`row-gap` 取代 `margin`，因為 PageHeader 的 `padding-bottom` 是 `0`；內容之間的間距同樣用 `row-gap`。
 - **`mznPageFooter`** — `.page` 的直接子代、在 `.page__content` 之外（規則 5）。
-- **內容是 `mznSection` 時** — Section 內容左緣（外框 left + padding-left）= `mznPageHeader` 標題左緣。驗證時量「Section 內容左緣」，只量外框會漏掉雙層縮排。量測結果：白底 標題 256 / Section 外框 240 / 內容 256 / 外框與內容區左右距離 0；灰底（`.page__content` 加 padding）標題 272 / 外框 256 / 內容 272 / 左右距離 16。若在 `.page__content` 內再包一層只包 Section 的 wrapper 並加 `padding-inline`，內容會變 272 而標題仍是 256（白底；Angular rc.31 實測同結果）。
+- **內容是 `mznSection` 時** — Section 內容左緣（外框 left + padding-left）= `mznPageHeader` 標題左緣。驗證時量「Section 內容左緣」，只量外框會漏掉雙層縮排。量測結果：白底 標題 256 / Section 外框 240 / 內容 256 / 外框與內容區左右距離 0；灰底（`.page__content` 加 padding）標題 272 / 外框 256 / 內容 272 / 左右距離 16。若在 `.page__content` 內再包一層只包 Section 的 wrapper 並加 `padding-inline`，內容會變 272 而標題仍是 256（白底）。**Angular rc.31 實測**：標題文字白底 258 / 灰底 274，Section 內容白底 256 / 灰底 272；多出的 2px 來自 `MznContentHeader` 一律渲染的空返回鈕容器與間距，屬元件內建行為，容許這 2px，不要補樣式去修。
 
 若頁面的 template 根節點就是這層 `.page`，也可以省掉外層 `<div>`、改用 `:host` 承擔 `.page`：
 
@@ -402,7 +402,7 @@ Mezzanine **沒有**提供負責頁面 gutter 的容器 — `mznLayout` / `mznLa
 - [ ] `mznPageHeader`、`mznTabs` / `mznFilterArea`（main）、`mznSection` 都是 `.page__content` 的直接子代，沒有只包住 `mznSection` 的 wrapper 另外加水平 padding？
 - [ ] `mznPageFooter` 在 `.page__content` 之外（`.page` 的直接子代），沒被 padded 容器包住？
 - [ ] 區塊間距靠 `row-gap`，沒有對 `mznPageHeader` 加 `margin-bottom`？
-- [ ] 沒有自帶內距的內容（`mznTable`、表單）都放進 `mznSection`，且 `mznSection` 沒有被補 padding？量到的「Section 內容左緣（外框 left + padding-left）」等於 PageHeader 標題左緣？
+- [ ] 沒有自帶內距的內容（`mznTable`、表單）都放進 `mznSection`，且 `mznSection` 沒有被補 padding？量到的「Section 內容左緣（外框 left + padding-left）」等於 PageHeader 標題左緣？（Angular 標題文字會多 2px，屬 `MznContentHeader` 內建，容許，不要補樣式）
 - [ ] `mznFilterArea` / `mznTabs` 在 `.page__content` 層維持預設 `size="main"`；放進 `mznSection` 內才改 `size="sub"`，否則是 16 + 16 的雙層內縮？
 
 詳細範例與反例見 [references/PATTERNS.md → Page Body Alignment with MznPageHeader](references/PATTERNS.md#page-body-alignment-with-mznpageheader-重要--容易忽略)。
