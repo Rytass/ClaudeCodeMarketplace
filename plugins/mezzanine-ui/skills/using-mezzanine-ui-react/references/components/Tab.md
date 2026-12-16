@@ -105,11 +105,11 @@ type TabsChild = ReactElement<TabItemProps>;
 .mzn-tab--vertical.mzn-tab--main   { padding: 0 0 0 16px; }   // compact left 14
 ```
 
-橫向 Tab 的底線是 `::before { inset: 0; border-bottom: ... }`，**必須滿版**才不會被截斷。因此：
+橫向 Tab 的底線是 `::before { inset: 0; border-bottom: ... }`，延伸到 Tab 自身的左右邊緣，因此不可再包一層帶水平 padding 的 wrapper，否則底線在 wrapper 內側被截短。因此：
 
-- **`size="main"`（頁面級分頁）** — 必須是 page container 的**直接子代**，與 `PageHeader` 同層貼齊版面。
+- **`size="main"`（頁面級分頁）** — 必須是 `.content` 的**直接子代**，與 `PageHeader` 同層，左緣自然對齊標題。
 - **`size="sub"`（Section 內的分頁）** — host 無 padding，只有 `__item` 有較緊湊的內距。透過 `Section` 的 `tab` prop 傳入時，Section 另有 `> .mzn-tab--horizontal.mzn-tab--main { padding: 0 }` 會把 main size 的 padding 歸零。
-- 放在 page container 或（無水平 padding 的）body wrapper 層用 `main`；放進 `Section` 內時要改 `size="sub"`，否則是 16 + 16 的雙層內縮。
+- 放在 `.content` 層用 `main`（底線白底滿版，灰底與 Section 卡片外框同寬，不會斷線）；放進 `Section` 內時要改 `size="sub"`，否則是 16 + 16 的雙層內縮。
 
 詳見 SKILL.md → **Page Layout Skeleton (必讀 — 版面 padding 契約)**。
 

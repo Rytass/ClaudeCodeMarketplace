@@ -21,8 +21,8 @@
 
 結構與 padding 數值以 SKILL.md〈Page Layout Skeleton〉為準，這裡只列實際最常出錯的地方。
 
-- **列表頁的標準順序**：`mznPageHeader` → 頁層級 `mznTabs`（若有）→ 頁層級 `mznFilterArea` → `mznSection`（內放 `mznTable`，可放在無水平 padding 的 body wrapper 內）。這幾個都是 page container 的直接子代，間距靠 container 的 `row-gap`。
-- **page container 與 body wrapper 都不加水平 padding**：`mznSection` 與 `mznPageHeader`／`mznFilterArea` 一樣自帶 `horizontal-spacious` 內距，直接貼齊內容區，Section 內容左緣才會對齊標題與篩選列。body wrapper 若保留，只負責垂直排列。沒有自帶內距的內容（`mznTable`、表單）一律放進 `mznSection`。驗證時量「Section 內容左緣（外框 left + padding-left）」，量外框會漏掉雙層縮排。
+- **列表頁的標準順序**：`mznPageHeader` → 頁層級 `mznTabs`（若有）→ 頁層級 `mznFilterArea` → `mznSection`（內放 `mznTable`）。這幾個都是 `.page__content` 的直接子代，間距靠 `row-gap`；`mznPageFooter`（若有）放在 `.page__content` 之外。
+- **外側留白只在 `.page__content` 決定一次，且同時包住 `mznPageHeader` 與 `mznSection`**：頁面與 Section 同色（白底）不加水平 padding；不同色（灰底，Section 是看得見的卡片）加 `padding-inline: horizontal-spacious`。只包住 Section 的 wrapper 不單獨加水平 padding，否則內容比標題多縮一次。沒有自帶內距的內容（`mznTable`、表單）一律放進 `mznSection`。驗證時量「Section 內容左緣（外框 left + padding-left）」，量外框會漏掉雙層縮排。
 - **篩選整張表的 `mznFilterArea` 放在頁層級**（`size="main"`，預設值），不要塞進 `mznSection`。只有「屬於某一個 Section 的篩選」才放進 `mznSection` 內當直接子元素（Section 以 content projection 投影 `[mznFilterArea]`），此時必須手動改 `size="sub"`；ng 的 Section 不會自動改。
 - **同一層級不能有兩層 `mznTabs`**。第二層分頁放進 `mznSection` 內（Section 投影 `[mznTabs]`），並設 `size="sub"`。
 - `mznSection` 內的 tab、table、pagination 之間要有間距，用 wrapper 的 `row-gap`，不要讓元素貼在一起；`mznPagination` 與表格之間、並排按鈕之間都要有 gap。

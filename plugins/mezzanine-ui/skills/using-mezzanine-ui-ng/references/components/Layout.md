@@ -111,7 +111,7 @@ import {
 
 > 別忘記在 `standalone: true` component 的 `imports` 加入 `MznLayout` / `MznLayoutMain` / `MznLayoutLeftPanel` / `MznLayoutRightPanel` / `MznNavigation`，否則 selector 整個失效。
 
-> **版面 padding 契約**：`mznLayout` / `mznLayoutMain` / 側邊面板**完全不提供 padding**。`mznLayoutMain` 內的頁面骨架仍需遵守 PageHeader 契約 — page container 與主要內容的 wrapper 都不加水平 padding，gutter 由 `mznPageHeader`／`mznSection` 自帶。詳見 [PATTERNS.md → Page Body Alignment with MznPageHeader](../PATTERNS.md#page-body-alignment-with-mznpageheader-重要--容易忽略)。
+> **版面 padding 契約**：`mznLayout` / `mznLayoutMain` / 側邊面板**完全不提供 padding**。`mznLayoutMain` 內的頁面骨架仍需遵守 PageHeader 契約 — 外側留白只在同時包住 `mznPageHeader` 與 `mznSection` 的 `.page__content` 決定（同色頁面不加、灰底頁面加 `horizontal-spacious`），`mznPageFooter` 放在 `.page__content` 之外。詳見 [PATTERNS.md → Page Body Alignment with MznPageHeader](../PATTERNS.md#page-body-alignment-with-mznpageheader-重要--容易忽略)。
 
 ## ControlValueAccessor
 

@@ -241,7 +241,7 @@ function AppLayoutWithCustomWidth() {
 
 ## Best Practices
 
-> **版面 padding 契約**：`Layout` / `Layout.Main` / 側邊面板**完全不提供 padding**（原始碼只處理 flex、寬度與 overflow）。`Layout.Main` 裡的頁面骨架仍需遵守 PageHeader 契約 — page container 與主要內容的 wrapper 都不加水平 padding，gutter 由 `PageHeader`／`Section` 自帶。詳見 [PATTERNS.md → Page Body Alignment with PageHeader](../PATTERNS.md#page-body-alignment-with-pageheader-重要--容易忽略)。
+> **版面 padding 契約**：`Layout` / `Layout.Main` / 側邊面板**完全不提供 padding**（原始碼只處理 flex、寬度與 overflow）。`Layout.Main` 裡的頁面骨架仍需遵守 PageHeader 契約 — 外側留白只在同時包住 `PageHeader` 與 `Section` 的 `.content` 決定（同色頁面不加、灰底頁面加 `horizontal-spacious`），`PageFooter` 放在 `.content` 之外。詳見 [PATTERNS.md → Page Body Alignment with PageHeader](../PATTERNS.md#page-body-alignment-with-pageheader-重要--容易忽略)。
 
 ### 場景推薦
 

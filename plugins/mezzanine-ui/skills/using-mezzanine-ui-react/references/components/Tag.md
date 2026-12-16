@@ -63,7 +63,7 @@ import type { TagProps, TagGroupProps, TagSize } from '@mezzanine-ui/react';
 1. 語意錯位 —— DOM 上該節點的 `--mzn-color-background-brand-faint` 已不再是 brand 色，任何巢狀在裡面、也用到這個 token 的元素會一起被污染。
 2. 升級即碎 —— 一旦 `Tag` 改用別的 token（例如換成 `background/neutral-faint`），這套覆寫會靜默失效，沒有任何型別或編譯錯誤會提醒你。
 
-**判準**：design tokens 是拿來用在**你自己的版面元素**上的（page body 的 `padding-inline`、自訂區塊的 `row-gap`），不是拿來**重新定義元件內部語意**的。元件的語意色只能透過元件自己的 prop 選 —— `Tag` 沒有那個 prop，就是它不負責語意。
+**判準**：design tokens 是拿來用在**你自己的版面元素**上的（頁面 `.content` 的 `row-gap`、自訂區塊的 `gap`），不是拿來**重新定義元件內部語意**的。元件的語意色只能透過元件自己的 prop 選 —— `Tag` 沒有那個 prop，就是它不負責語意。
 
 另：分類標籤需要「白底 + 灰框」的描邊外觀時，用 `readOnly` prop（`background-color: unset` + `border: 1px solid border/neutral-light`），**不要自己刻 border**。
 
