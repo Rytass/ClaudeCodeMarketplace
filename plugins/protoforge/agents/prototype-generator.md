@@ -23,7 +23,7 @@ You will receive:
 - **Form binding**: Compose `<form>` + `FormField` + Mezzanine primitives with manual `register()` binding (or `useController` for `Select` / `DatePicker` / `AutoComplete` / `Upload`). Validate with `yup` via `@hookform/resolvers/yup`. Reference canonical pattern: `plugin:project-rule:scaffolding-nextjs-page` → `FORM_MODAL_TEMPLATE.md`
 - **Mock data only**: Use `@faker-js/faker` (zh_TW locale) + `useState` hooks for data — no fetch, axios, or Apollo
 - **Static export**: `next.config.js` must use `output: 'export'`
-- **'use client'**: Every `.tsx` file under `app/` must start with `'use client'`, with one exception: a dynamic-route `page.tsx` that exports `generateStaticParams()` is a server component (see Step 5, detail pages) and must NOT have it. Mock data modules in `src/mocks/` also have no `'use client'`
+- **'use client'**: Every page and component file must start with `'use client'`
 - **TypeScript strict**: No `any` type, explicit return types on all functions
 - **Mezzanine spacing**: Use the semantic `var(--mzn-spacing-gap-*)` / `var(--mzn-spacing-padding-*)` CSS variables (never numeric `--mzn-spacing-N`, which are undefined), never hardcoded pixels
 - **Page layout**: Every page follows the skeleton in `references/PAGE_PATTERNS.md` → Page Skeleton (`.page` > `.content` > `PageHeader` + `Section`; no wrapper that pads only the `Section`; `Table` / forms inside `Section`; `PageFooter` outside `.content`). The project's own page-spacing rules win if they exist
@@ -91,7 +91,6 @@ Execute the following 6 steps in order.
    - `src/app/`
    - `src/app/(admin)/`
    - `src/hooks/`
-   - `src/mocks/` (plain data modules, no `'use client'`)
    - `src/types/`
    - `src/utils/` (with `pageLayout.ts` from `references/PAGE_PATTERNS.md` → Page Skeleton)
 
@@ -153,7 +152,7 @@ Each type:
 
 ### Step 4: Generate Mock Data Hooks
 
-For each entity in `projectSpec.entities`, generate two files: the data module `src/mocks/{entityName}.ts` (no `'use client'`; exports `mock{EntityName}Data`) and the hook `src/hooks/useMock{EntityName}.ts` (`'use client'`; imports that data as initial state).
+For each entity in `projectSpec.entities`, generate `src/hooks/useMock{EntityName}.ts`.
 
 **Important — generation order**: Topologically sort entities by their `select`/`multiselect` field dependencies. Generate independent entities (no `relatedEntity` fields) first, then dependent entities that import from their references. See `references/MOCK_DATA.md` → "Cross-Entity Referential Integrity".
 
@@ -163,8 +162,8 @@ Follow the pattern in `references/MOCK_DATA.md`:
 - Choose faker methods based on field semantic meaning (see `references/MOCK_DATA.md` → "Contextual Faker Selection")
 - Generate 50 items for main entities, 5-10 for reference entities
 - Provide `useState`-based CRUD operations (create, update, remove)
-- Export `mock{EntityName}Data` from the data module (for cross-entity references and `generateStaticParams()`); the hook imports it
-- For `select`/`multiselect` fields with `relatedEntity`, import the referenced entity's `mock{Entity}Data` from `@/mocks/...` and use `faker.helpers.arrayElement()` to pick real IDs
+- Export both the hook function and `initialData` constant (for cross-entity references)
+- For `select`/`multiselect` fields with `relatedEntity`, import the referenced entity's `initialData` and use `faker.helpers.arrayElement()` to pick real IDs
 
 Generate `src/hooks/index.ts` re-exporting all hooks.
 
@@ -189,9 +188,8 @@ For each page in `projectSpec.pages`, generate the page files following the patt
    - `useEffect` to `reset(...)` on `defaultValues` / open change
    - `<ModalFooter confirmButtonProps={{ type: 'submit', loading }} cancelButtonProps={{ disabled: loading }} />`
 
-**For `detail` pages** (`app/(admin)/{route}/[id]/`):
-- `page.tsx` is a **server component** (no `'use client'`): it exports `generateStaticParams()` (returning `{ id }` for every item in `mock{Entity}Data` from `@/mocks/{entity}`) and renders `<{Entity}DetailView />`; the view lives in `{Entity}DetailView.tsx` (`'use client'`). `output: 'export'` fails the build without `generateStaticParams()`
-- The view renders `<PageHeader>` + `<ContentHeader title onBackClick>` header
+**For `detail` pages** (`app/(admin)/{route}/[id]/page.tsx`):
+- `<PageHeader>` + `<ContentHeader title onBackClick>` header
 - Use `useParams` to get the entity ID, find the item from mock data
 - Render fields in a two-column grid using `<Typography>`, inside `<Section>`
 - Multi-tab layouts: use `<Tab activeKey onChange>` with `<TabItem key>` then conditionally render each tab body (field grid or related `<Table>`)
@@ -241,7 +239,7 @@ After completing each step, report progress:
 
 ## Important Notes
 
-- Every `.tsx` file under `app/` must start with `'use client'` — except the server `page.tsx` of a dynamic route that exports `generateStaticParams()`
+- Every `.tsx` file must start with `'use client'`
 - Do NOT create `app/api/` routes or server-side data fetching
 - Do NOT use `fetch()`, `axios`, or any HTTP client
 - Do NOT hardcode pixel values — use `var(--mzn-spacing-gap-*)` / `var(--mzn-spacing-padding-*)` or mezzanine-ui component props

@@ -26,15 +26,16 @@ function hashCode(str: string): number {
 }
 ```
 
-Call `faker.seed(hashCode('{EntityName}'))` **once** before generating `mock{Entity}Data`, so each entity has consistent but distinct data.
+Call `faker.seed(hashCode('{EntityName}'))` **once** before generating `initialData`, so each entity has consistent but distinct data.
 
-## Data Module + Hook Pattern
+## Hook Pattern
 
-Each entity generates **two files**. The data lives in a plain module with **no `'use client'`**, so a server component (a dynamic route's `page.tsx` calling `generateStaticParams()`) can import it and read real values; a `'use client'` file imports as an opaque client reference on the server, so its constants cannot be read there.
-
-### `src/mocks/{entity}.ts` — data (no `'use client'`)
+Each entity generates a `useMock{Entity}` hook:
 
 ```tsx
+'use client';
+
+import { useState, useCallback } from 'react';
 import { faker } from '@faker-js/faker/locale/zh_TW';
 import type { Mock{Entity} } from '@/types';
 
@@ -55,29 +56,18 @@ function createMock{Entity}(): Mock{Entity} {
   };
 }
 
-export const mock{Entity}Data: readonly Mock{Entity}[] = Array.from(
+const initialData: readonly Mock{Entity}[] = Array.from(
   { length: 50 },
   createMock{Entity},
 );
-```
-
-### `src/hooks/useMock{Entity}.ts` — CRUD state (`'use client'`)
-
-```tsx
-'use client';
-
-import { useState, useCallback } from 'react';
-import { faker } from '@faker-js/faker/locale/zh_TW';
-import { mock{Entity}Data } from '@/mocks/{entity}';
-import type { Mock{Entity} } from '@/types';
 
 export function useMock{Entity}(): {
-  readonly items: readonly Mock{Entity}[];
-  readonly create: (values: Omit<Mock{Entity}, 'id'>) => void;
-  readonly update: (id: string, values: Partial<Mock{Entity}>) => void;
-  readonly remove: (id: string) => void;
+  items: readonly Mock{Entity}[];
+  create: (values: Omit<Mock{Entity}, 'id'>) => void;
+  update: (id: string, values: Partial<Mock{Entity}>) => void;
+  remove: (id: string) => void;
 } {
-  const [items, setItems] = useState<readonly Mock{Entity}[]>(mock{Entity}Data);
+  const [items, setItems] = useState<readonly Mock{Entity}[]>(initialData);
 
   const create = useCallback((values: Omit<Mock{Entity}, 'id'>): void => {
     const newItem: Mock{Entity} = { ...values, id: faker.string.uuid() };
@@ -169,15 +159,16 @@ Generate hooks for **reference/leaf entities first**, then entities that depend 
 
 ### Cross-Reference Pattern
 
-Reference data is imported from the **data module** (`@/mocks/...`), never from a hook file:
-
 ```tsx
-// src/mocks/order.ts  (no 'use client')
+// src/hooks/useMockOrder.ts
+'use client';
+
+import { useState, useCallback } from 'react';
 import { faker } from '@faker-js/faker/locale/zh_TW';
-import { mockProductData } from '@/mocks/product'; // Import reference data
+import { mockProductData } from './useMockProduct';  // Import reference data
 import type { MockOrder } from '@/types';
 
-// ... hashCode + faker.seed(hashCode('Order')) ...
+// ... hashCode + seed ...
 
 function createMockOrder(): MockOrder {
   return {
@@ -192,7 +183,22 @@ function createMockOrder(): MockOrder {
 
 ### Exporting Reference Data
 
-Each `src/mocks/{entity}.ts` exports `mock{Entity}Data`, a stable, importable constant that other data modules and `generateStaticParams()` can reference. The hook file may re-export it for convenience (`export { mock{Entity}Data };`).
+Each hook should export its `initialData` for cross-referencing:
+
+```tsx
+// In useMockProduct.ts
+export const mockProductData: readonly MockProduct[] = Array.from(
+  { length: 50 },
+  createMockProduct,
+);
+
+export function useMockProduct() {
+  const [items, setItems] = useState<readonly MockProduct[]>(mockProductData);
+  // ...
+}
+```
+
+This way, `mockProductData` is a stable, importable constant that other hooks can reference.
 
 ## Initial Data Count
 

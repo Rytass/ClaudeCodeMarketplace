@@ -147,14 +147,9 @@ warehouse-admin/
     │       └── employees/
     │           ├── page.tsx                      # Employee list page
     │           ├── [id]/
-    │           │   ├── page.tsx                  # Server component: generateStaticParams() + <EmployeeDetailView />
-    │           │   └── EmployeeDetailView.tsx    # 'use client' detail view (with tabs)
+    │           │   └── page.tsx                  # Employee detail (with tabs)
     │           └── _components/
     │               └── EmployeeFormModal.tsx
-    ├── mocks/                                    # Plain data modules (no 'use client')
-    │   ├── employee.ts
-    │   ├── product.ts
-    │   └── warehouse.ts
     ├── hooks/
     │   ├── index.ts
     │   ├── useMockEmployee.ts                    # Generated first (leaf entity)
@@ -177,9 +172,12 @@ warehouse-admin/
 
 ## 4. Key Generated Code Samples
 
-### `src/mocks/employee.ts` (leaf entity — generated first; no `'use client'`)
+### `src/hooks/useMockEmployee.ts` (leaf entity — generated first)
 
 ```tsx
+'use client';
+
+import { useState, useCallback } from 'react';
 import { faker } from '@faker-js/faker/locale/zh_TW';
 import type { MockEmployee } from '@/types';
 
@@ -213,17 +211,6 @@ export const mockEmployeeData: readonly MockEmployee[] = Array.from(
   { length: 50 },
   createMockEmployee,
 );
-```
-
-### `src/hooks/useMockEmployee.ts`
-
-```tsx
-'use client';
-
-import { useState, useCallback } from 'react';
-import { faker } from '@faker-js/faker/locale/zh_TW';
-import { mockEmployeeData } from '@/mocks/employee';
-import type { MockEmployee } from '@/types';
 
 export function useMockEmployee(): {
   readonly items: readonly MockEmployee[];
@@ -252,11 +239,14 @@ export function useMockEmployee(): {
 }
 ```
 
-### `src/mocks/warehouse.ts` (depends on Employee; no `'use client'`)
+### `src/hooks/useMockWarehouse.ts` (depends on Employee)
 
 ```tsx
+'use client';
+
+import { useState, useCallback } from 'react';
 import { faker } from '@faker-js/faker/locale/zh_TW';
-import { mockEmployeeData } from '@/mocks/employee'; // Cross-entity reference
+import { mockEmployeeData } from './useMockEmployee'; // Cross-entity reference
 import type { MockWarehouse } from '@/types';
 
 function hashCode(str: string): number {
@@ -285,7 +275,7 @@ export const mockWarehouseData: readonly MockWarehouse[] = Array.from(
   createMockWarehouse,
 );
 
-// useMockWarehouse hook: same pattern as useMockEmployee
+// ... useMockWarehouse hook (same pattern) ...
 ```
 
 ### `src/app/(admin)/products/page.tsx` (list page with export)
@@ -293,7 +283,7 @@ export const mockWarehouseData: readonly MockWarehouse[] = Array.from(
 ```tsx
 'use client';
 
-import { useState, useMemo, useCallback, type ReactNode } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import {
   Button,
   Icon,
