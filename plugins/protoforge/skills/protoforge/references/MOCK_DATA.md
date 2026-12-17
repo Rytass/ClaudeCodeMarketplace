@@ -216,7 +216,9 @@ Each module seeds immediately before generating, so import order does not change
 
 ### Option ids = stored values
 
-A `select` / `enum` field's option `id` must be **exactly the value the mock stores** and the table cell shows, e.g. options `{ id: '原物料', name: '原物料' }` with mock `faker.helpers.arrayElement(['原物料', '半成品', '成品'])`. If they differ, the edit modal cannot pre-select the current value and the list shows raw codes. For a reference `select`, the option id is the referenced entity's `id` and the column renders that entity's name.
+A `select` / `enum` field's option `id` must be **exactly the value the mock stores** and the table cell shows, e.g. options `{ id: '原物料', name: '原物料' }` with mock `faker.helpers.arrayElement(['原物料', '半成品', '成品'])`. If they differ, the edit modal cannot pre-select the current value and the list shows raw codes. For a reference `select`, the option id is the referenced entity's `id` and the column renders that entity's name; build the options from the related hook's `items` (e.g. `useMockEmployee().items`), not the seed constant, so newly created records are selectable.
+
+Dates are formatted in local time: build in the same time zone the prototype is viewed in (e.g. `TZ=Asia/Taipei` in a UTC container or CI), otherwise statically exported dates can differ by a day and cause a hydration error.
 
 ## Initial Data Count
 

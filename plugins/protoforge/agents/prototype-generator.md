@@ -21,7 +21,7 @@ You will receive:
 - **Mezzanine-UI only**: Use `@mezzanine-ui/react` primitives — no raw HTML elements (`<input>`, `<button>`, `<table>`), no third-party UI libraries, and **do not** add any deprecated Mezzanine-UI companion packages (the enforce hook will reject them)
 - **Component usage**: Follow the `plugin:mezzanine-ui:using-mezzanine-ui-react` skill for component APIs (`Navigation`, `Layout`, `Table`, `Tab`, `FormField`, `Input`, `Select`, `DatePicker`, `PageHeader`, etc.)
 - **Form binding**: Compose `<form>` + `FormField` + Mezzanine primitives with manual `register()` binding (or `useController` for `Select` / `DatePicker` / `AutoComplete` / `Upload`). Validate with `yup` via `@hookform/resolvers/yup`. Reference canonical pattern: `plugin:project-rule:scaffolding-nextjs-page` → `FORM_MODAL_TEMPLATE.md`
-- **Mock data only**: Use `@faker-js/faker` (zh_TW locale) + `useState` hooks for data — no fetch, axios, or Apollo
+- **Mock data only**: Use `@faker-js/faker` (zh_TW locale) + module-level store hooks (`useSyncExternalStore`, see `references/MOCK_DATA.md`) for data — no fetch, axios, or Apollo
 - **Static export**: `next.config.js` must use `output: 'export'`
 - **'use client'**: Every page and component file must start with `'use client'`
 - **TypeScript strict**: No `any` type, explicit return types on all functions
@@ -181,7 +181,7 @@ For each page in `projectSpec.pages`, generate the page files following the patt
    - Optional `<Tab>` (direct child of `.content`) above the `Section` when the entity has status-based tabs
    - Optional filter row (see `PAGE_PATTERNS.md`)
    - Column definitions using `references/COMPONENT_MAPPING.md` rules
-   - When the page's `actions` include `view`, a `{ name: '檢視', onClick: (row) => router.push(`/{route}/detail?id=${row.id}`) }` row action
+   - When the page's `actions` include `view`, a `{ name: '檢視', onClick: (row) => router.push(`/{route}/detail?id=${encodeURIComponent(row.id)}`) }` row action. If the spec has no `detail` page with the same `route`, generate one with a single 基本資訊 tab listing all fields, so the link never 404s
    - `<Section>` containing `<Table>` from `@mezzanine-ui/react` with native `actions={{ render }}` and (when orderable) `draggable={{ enabled, onDragEnd }}` props, followed by `<Pagination>` with a gap in between (`sectionBodyStyle`)
 2. Create `_components/{Entity}FormModal.tsx`:
    - `<Modal>` + `<ModalHeader>` + `<form onSubmit={handleSubmit(...)}>`

@@ -52,5 +52,5 @@ Use the `/proto` command for interactive guided flow, or directly:
 - **No raw HTML form/table elements** (`<input>`, `<button>`, `<table>`, `<select>`, `<textarea>`) and no third-party UI libs
 - **Form binding** — `<form>` + `FormField` + Mezzanine primitives with manual `register()` (or `useController` for Select / DatePicker / Upload / AutoComplete); schema validation with `yup`
 - **Calendar provider** — root layout wraps `<CalendarConfigProvider methods={CalendarMethodsMoment}>` whenever date/time pickers are reachable
-- **Mock data only** — no fetch/axios/Apollo, use faker.js + useState hooks
+- **Mock data only** — no fetch/axios/Apollo, use faker.js + module-level store hooks (`useSyncExternalStore`, see `references/MOCK_DATA.md`)
 - **Static export** — `next.config.js` must use `output: 'export'`

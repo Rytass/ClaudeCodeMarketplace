@@ -37,7 +37,7 @@ The `/proto` command guides you through:
 - **Next.js 15** project with static export (`output: 'export'`)
 - **Mezzanine-UI** admin layout composed from `@mezzanine-ui/react` primitives (`Navigation` + `Layout` + `PageHeader` + `Table` + `FormField`)
 - **react-hook-form + yup** forms using the manual `register()` binding pattern (supports text / number / password / textarea, plus `useController` for Select / DatePicker / Upload / AutoComplete / RadioGroup)
-- **faker.js (zh_TW)** deterministic mock data with full CRUD via useState
+- **faker.js (zh_TW)** deterministic mock data with full CRUD via a store shared across pages
 - **TypeScript strict** — no `any`, explicit return types
 - **CSV export** for list pages with export action
 - **Cross-entity referential integrity** in mock data

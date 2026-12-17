@@ -43,7 +43,7 @@ interface AdminLayoutProps {
 export default function AdminLayout({ children }: AdminLayoutProps): ReactNode {
   const pathname = usePathname();
 
-  // Convert `/warehouses/123` → `['warehouses', '123']` for `activatedPath`
+  // Convert `/employees/detail` → `['employees', 'detail']` for `activatedPath`
   const activatedPath = useMemo<string[]>(
     () => (pathname === '/' ? ['dashboard'] : pathname.split('/').filter(Boolean)),
     [pathname],

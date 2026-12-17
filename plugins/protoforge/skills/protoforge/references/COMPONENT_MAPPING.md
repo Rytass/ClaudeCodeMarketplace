@@ -15,7 +15,7 @@ This table maps each `FieldSpec.type` in a `ProjectSpec` to (a) the column rende
 | `datetime` | `format(value, 'yyyy/MM/dd HH:mm')` | `<DateTimePicker>` | `useController` | `<DateRangePicker>` + `useController` |
 | `boolean` | `<Tag label={value ? '是' : '否'} />` | `<RadioGroup>` | `useController` | `<Select options={[全部/是/否]}>` |
 | `enum` | `<Tag label={enumLabel} />` | `<Select>` | `useController` | `<Select>` |
-| `select` | Related entity display name | `<Select>` (options from related mock) | `useController` | `<Select>` |
+| `select` | Related entity display name | `<Select>` (options from the related hook's `items`) | `useController` | `<Select>` |
 | `multiselect` | Comma-joined `<Tag>` list | `<Select mode="multiple">` | `useController` | `<Select mode="multiple">` |
 | `image` | `<img>` thumbnail (64×64) or placeholder | `<Upload>` | `useController` | — (not filterable) |
 | `file` | File name as `<Typography>` | `<Upload>` | `useController` | — (not filterable) |
