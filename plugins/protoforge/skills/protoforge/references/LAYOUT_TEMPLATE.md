@@ -26,7 +26,7 @@ import {
   NavigationOption,
   NavigationOptionCategory,
 } from '@mezzanine-ui/react';
-import { CalendarMethodsMoment } from '@mezzanine-ui/core/calendar';
+import CalendarMethodsMoment from '@mezzanine-ui/core/calendarMethodsMoment';
 import {
   BoxIcon,
   FolderIcon,

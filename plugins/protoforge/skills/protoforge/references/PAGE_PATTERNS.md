@@ -597,7 +597,7 @@ import {
 } from '@mezzanine-ui/react';
 import type { TableColumn } from '@mezzanine-ui/react';
 import ContentHeader from '@mezzanine-ui/react/ContentHeader';
-import { BoxIcon, CheckCircleIcon, FolderMoveIcon } from '@mezzanine-ui/icons';
+import { BoxIcon, CheckedIcon, FolderMoveIcon } from '@mezzanine-ui/icons';
 import { useMockProduct } from '@/hooks/useMockProduct';
 import { useMockWarehouse } from '@/hooks/useMockWarehouse';
 import { contentStyle, pageStyle, sectionBodyStyle } from '@/utils/pageLayout';
@@ -659,7 +659,7 @@ export default function DashboardPage(): ReactNode {
             }}>
               <StatCard title="商品總數" value={stats.productCount} icon={<Icon icon={BoxIcon} size={24} />} />
               <StatCard title="倉庫數量" value={stats.warehouseCount} icon={<Icon icon={FolderMoveIcon} size={24} />} />
-              <StatCard title="啟用商品" value={stats.activeProducts} icon={<Icon icon={CheckCircleIcon} size={24} />} />
+              <StatCard title="啟用商品" value={stats.activeProducts} icon={<Icon icon={CheckedIcon} size={24} />} />
             </div>
 
             <div>

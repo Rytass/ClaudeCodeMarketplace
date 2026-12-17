@@ -127,7 +127,7 @@ html, body {
 2. Generate `src/app/layout.tsx` — Root layout with `<html>`, `<body>`, globals.scss import
 3. Generate `src/app/(admin)/layout.tsx` — directly compose primitives (no extra shell component):
    - Mark `'use client'`
-   - Wrap the entire tree in `<CalendarConfigProvider methods={CalendarMethodsMoment}>` (imported from `@mezzanine-ui/react` + `@mezzanine-ui/core/calendar`)
+   - Wrap the entire tree in `<CalendarConfigProvider methods={CalendarMethodsMoment}>` (`CalendarConfigProvider` from `@mezzanine-ui/react`; `CalendarMethodsMoment` is the default export of `@mezzanine-ui/core/calendarMethodsMoment`)
    - Render `<Navigation>` with `NavigationHeader`, `NavigationOptionCategory` / `NavigationOption` built from `projectSpec.navigation`
      - Derive `activatedPath` from `usePathname()` by splitting on `/` and filtering empties
      - Use `useRouter().push(href)` inside `onOptionClick` (or attach `href` directly to `NavigationOption`)
