@@ -158,7 +158,8 @@ warehouse-admin/
     ├── types/
     │   └── index.ts
     └── utils/
-        └── downloadCSV.ts                        # CSV export utility
+        ├── downloadCSV.ts                        # CSV export utility
+        └── pageLayout.ts                         # Page skeleton style objects
 ```
 
 ### Entity Generation Order (topological sort)
@@ -287,6 +288,8 @@ import {
   Button,
   Icon,
   PageHeader,
+  Pagination,
+  Section,
   Table,
   Tag,
   Typography,
@@ -297,6 +300,7 @@ import { DownloadIcon } from '@mezzanine-ui/icons';
 import { format } from 'date-fns';
 import { useMockProduct } from '@/hooks/useMockProduct';
 import { downloadCSV } from '@/utils/downloadCSV';
+import { contentStyle, pageStyle, sectionBodyStyle } from '@/utils/pageLayout';
 import { ProductFormModal } from './_components/ProductFormModal';
 import type { MockProduct } from '@/types';
 
@@ -330,7 +334,7 @@ export default function ProductListPage(): JSX.Element {
       key: 'image', title: '商品圖片', width: 80,
       render: (source) =>
         source.image
-          ? <img src={source.image} alt="" style={{ width: 48, height: 48, objectFit: 'cover', borderRadius: 'var(--mzn-spacing-1)' }} />
+          ? <img src={source.image} alt="" style={{ width: 48, height: 48, objectFit: 'cover', borderRadius: 'var(--mzn-radius-base)' }} />
           : <Typography color="text-neutral-light">—</Typography>,
     },
     {
@@ -357,38 +361,44 @@ export default function ProductListPage(): JSX.Element {
   );
 
   return (
-    <div style={{ padding: 'var(--mzn-spacing-6)' }}>
-      <PageHeader>
-        <ContentHeader title="商品管理">
-          <Button
-            variant="base-secondary"
-            prefix={<Icon icon={DownloadIcon} />}
-            onClick={() => downloadCSV(items, exportColumns, 'products')}
-          >
-            匯出 CSV
-          </Button>
-          <Button onClick={handleCreate}>新增商品</Button>
-        </ContentHeader>
-      </PageHeader>
+    <div style={pageStyle}>
+      <div style={contentStyle}>
+        <PageHeader>
+          <ContentHeader title="商品管理">
+            <Button
+              variant="base-secondary"
+              prefix={<Icon icon={DownloadIcon} />}
+              onClick={() => downloadCSV(items, exportColumns, 'products')}
+            >
+              匯出 CSV
+            </Button>
+            <Button onClick={handleCreate}>新增商品</Button>
+          </ContentHeader>
+        </PageHeader>
 
-      <Table<MockProduct>
-        fullWidth
-        dataSource={paginatedData}
-        columns={columns}
-        getRowKey={(row) => row.id}
-        actions={{
-          items: (source) => [
-            { key: 'edit', text: '編輯', onClick: () => handleEdit(source) },
-            { key: 'delete', text: '刪除', danger: true, onClick: () => handleDelete(source) },
-          ],
-        }}
-        pagination={{
-          total: items.length,
-          current: page,
-          onChange: setPage,
-          pageSize,
-        }}
-      />
+        <Section>
+          <div style={sectionBodyStyle}>
+            <Table<MockProduct>
+              fullWidth
+              dataSource={paginatedData}
+              columns={columns}
+              getRowKey={(row) => row.id}
+              actions={{
+                items: (source) => [
+                  { key: 'edit', text: '編輯', onClick: () => handleEdit(source) },
+                  { key: 'delete', text: '刪除', danger: true, onClick: () => handleDelete(source) },
+                ],
+              }}
+            />
+            <Pagination
+              total={items.length}
+              current={page}
+              onChange={setPage}
+              pageSize={pageSize}
+            />
+          </div>
+        </Section>
+      </div>
 
       <ProductFormModal
         open={modalOpen}

@@ -6,6 +6,68 @@ Four page types are supported. Each pattern defines the complete file structure 
 
 ---
 
+## Page Skeleton (all page types)
+
+Every page uses the same skeleton. Mezzanine page-level components carry their own horizontal padding (`PageHeader`, `Tab` / `FilterArea` with `size="main"`, `Section`), so the page must not add another layer. Follow the canonical skeleton in `plugin:mezzanine-ui:using-mezzanine-ui-react` → `SKILL.md` (page layout padding contract) and `references/PATTERNS.md`; if the project already has its own page-spacing rules, the project wins.
+
+Generate `src/utils/pageLayout.ts` once per project; pages import the style objects and write the JSX structure explicitly:
+
+```ts
+import type { CSSProperties } from 'react';
+
+/** `.page`: stacks `.content` and `PageFooter`; no horizontal padding. */
+export const pageStyle: CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  minHeight: '100%',
+  width: '100%',
+};
+
+/**
+ * `.content`: the single owner of horizontal padding. It wraps PageHeader, Tab / FilterArea (main) and Section.
+ * Prototype pages are white (same colour as Section), so no horizontal padding here.
+ * For a grey page (Section is a visible card) add:
+ *   paddingInline: 'var(--mzn-spacing-padding-horizontal-spacious)'
+ */
+export const contentStyle: CSSProperties = {
+  display: 'flex',
+  flex: 1,
+  flexDirection: 'column',
+  paddingBlockEnd: 'var(--mzn-spacing-padding-vertical-spacious)',
+  // PageHeader has padding-bottom 0; block spacing comes from row-gap, never margin
+  rowGap: 'var(--mzn-spacing-gap-calm)',
+};
+
+/** Inside `Section`: gap between content blocks such as Table and Pagination. */
+export const sectionBodyStyle: CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  rowGap: 'var(--mzn-spacing-gap-calm)',
+};
+```
+
+```tsx
+<div style={pageStyle}>
+  <div style={contentStyle}>
+    <PageHeader>…</PageHeader>
+    {/* Tab / FilterArea (main) stay here, as direct children */}
+    <Section>{/* Table, forms, detail fields: content without its own padding goes inside Section */}</Section>
+  </div>
+  {/* PageFooter, when used, is a direct child of the page div — outside `.content` */}
+</div>
+```
+
+Rules:
+
+1. `PageHeader` title left edge equals `Section` content left edge: both live in the same `.content`.
+2. Never wrap only the `Section` in a div with horizontal padding.
+3. Horizontal padding is decided only by `.content` (white page: none; grey page: `padding-horizontal-spacious`).
+4. `Table`, forms and detail fields go inside `Section`; keep a gap between `Table` and `Pagination` (`sectionBodyStyle`).
+5. `PageFooter` sits outside `.content` so its border-top spans the full width.
+6. Do not add `var(--mzn-spacing-N)` numeric tokens — they are not defined. Use the semantic tokens listed under "Mezzanine Spacing" below.
+
+---
+
 ## 1. List Page (most common)
 
 **Use for**: Entity management with table, optional tabs / filters, pagination, and CRUD modal.
@@ -29,6 +91,8 @@ import { useCallback, useMemo, useState, type Key } from 'react';
 import {
   Button,
   PageHeader,
+  Pagination,
+  Section,
   Table,
   Tab,
   TabItem,
@@ -39,6 +103,7 @@ import type { TableColumn } from '@mezzanine-ui/react';
 import ContentHeader from '@mezzanine-ui/react/ContentHeader';
 import { useMock{Entity} } from '@/hooks/useMock{Entity}';
 import { {Entity}FormModal } from './_components/{Entity}FormModal';
+import { contentStyle, pageStyle, sectionBodyStyle } from '@/utils/pageLayout';
 import type { Mock{Entity} } from '@/types';
 
 export default function {Entity}ListPage(): JSX.Element {
@@ -92,39 +157,45 @@ export default function {Entity}ListPage(): JSX.Element {
   );
 
   return (
-    <div style={{ padding: 'var(--mzn-spacing-6)' }}>
-      <PageHeader>
-        <ContentHeader title="{pageTitle}">
-          <Button onClick={handleCreate}>新增{entityLabel}</Button>
-        </ContentHeader>
-      </PageHeader>
+    <div style={pageStyle}>
+      <div style={contentStyle}>
+        <PageHeader>
+          <ContentHeader title="{pageTitle}">
+            <Button onClick={handleCreate}>新增{entityLabel}</Button>
+          </ContentHeader>
+        </PageHeader>
 
-      {/* Optional tabs (render only when the entity has a status strip) */}
-      <Tab activeKey={activeTab} onChange={setActiveTab}>
-        <TabItem key="all">全部</TabItem>
-        <TabItem key="active">啟用中</TabItem>
-      </Tab>
+        {/* Optional tabs (render only when the entity has a status strip); direct child of .content, default size="main" */}
+        <Tab activeKey={activeTab} onChange={setActiveTab}>
+          <TabItem key="all">全部</TabItem>
+          <TabItem key="active">啟用中</TabItem>
+        </Tab>
 
-      {/* Filter row lives above the table — see COMPONENT_MAPPING.md → Filter Row Pattern */}
+        {/* Filter row: FilterArea (size="main") sits here as a direct child of .content — see COMPONENT_MAPPING.md → Filter Row Pattern */}
 
-      <Table<Mock{Entity}>
-        fullWidth
-        dataSource={paginatedData}
-        columns={columns}
-        getRowKey={(row) => row.id}
-        actions={{
-          items: (source) => [
-            { key: 'edit', text: '編輯', onClick: () => handleEdit(source) },
-            { key: 'delete', text: '刪除', danger: true, onClick: () => handleDelete(source) },
-          ],
-        }}
-        pagination={{
-          total: filteredItems.length,
-          current: page,
-          onChange: setPage,
-          pageSize,
-        }}
-      />
+        <Section>
+          <div style={sectionBodyStyle}>
+            <Table<Mock{Entity}>
+              fullWidth
+              dataSource={paginatedData}
+              columns={columns}
+              getRowKey={(row) => row.id}
+              actions={{
+                items: (source) => [
+                  { key: 'edit', text: '編輯', onClick: () => handleEdit(source) },
+                  { key: 'delete', text: '刪除', danger: true, onClick: () => handleDelete(source) },
+                ],
+              }}
+            />
+            <Pagination
+              total={filteredItems.length}
+              current={page}
+              onChange={setPage}
+              pageSize={pageSize}
+            />
+          </div>
+        </Section>
+      </div>
 
       <{Entity}FormModal
         open={modalOpen}
@@ -210,7 +281,7 @@ export function {Entity}FormModal({
     <Modal modalType="standard" open={open} onClose={onClose}>
       <ModalHeader title={isEditMode ? '編輯{entityLabel}' : '新增{entityLabel}'} />
       <form onSubmit={(e) => { void handleSubmit(handleFormSubmit)(e); }}>
-        <div style={{ minWidth: 400, padding: 'var(--mzn-spacing-5)', display: 'flex', flexDirection: 'column', gap: 'var(--mzn-spacing-4)' }}>
+        <div style={{ minWidth: 400, padding: 'var(--mzn-spacing-padding-vertical-generous) var(--mzn-spacing-padding-horizontal-open)', display: 'flex', flexDirection: 'column', gap: 'var(--mzn-spacing-gap-comfort)' }}>
           <FormField
             name="name"
             label="名稱"
@@ -270,7 +341,7 @@ export function {Entity}FormModal({
 
 ### Orderable List Variant
 
-When `PageSpec.orderable` is `true`, enable `<Table>`'s native `draggable`:
+When `PageSpec.orderable` is `true`, enable `<Table>`'s native `draggable` (the table stays inside `Section`, as in the list template):
 
 ```tsx
 <Table<Mock{Entity}>
@@ -312,6 +383,7 @@ import { useMemo, useState, type Key } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import {
   PageHeader,
+  Section,
   Tab,
   TabItem,
   Table,
@@ -321,6 +393,7 @@ import ContentHeader from '@mezzanine-ui/react/ContentHeader';
 import { useMock{Entity} } from '@/hooks/useMock{Entity}';
 // Import related entity hooks only when a tab uses relatedEntity:
 import { useMock{RelatedEntity} } from '@/hooks/useMock{RelatedEntity}';
+import { contentStyle, pageStyle } from '@/utils/pageLayout';
 
 export default function {Entity}DetailPage(): JSX.Element {
   const params = useParams();
@@ -342,46 +415,53 @@ export default function {Entity}DetailPage(): JSX.Element {
 
   if (!item) {
     return (
-      <div style={{ padding: 'var(--mzn-spacing-6)' }}>
-        <PageHeader>
-          <ContentHeader title="找不到資料" onBackClick={() => router.back()} />
-        </PageHeader>
+      <div style={pageStyle}>
+        <div style={contentStyle}>
+          <PageHeader>
+            <ContentHeader title="找不到資料" onBackClick={() => router.back()} />
+          </PageHeader>
+        </div>
       </div>
     );
   }
 
   return (
-    <div style={{ padding: 'var(--mzn-spacing-6)' }}>
-      <PageHeader>
-        <ContentHeader
-          title={`${item.name} 詳情`}
-          onBackClick={() => router.back()}
-        />
-      </PageHeader>
+    <div style={pageStyle}>
+      <div style={contentStyle}>
+        <PageHeader>
+          <ContentHeader
+            title={`${item.name} 詳情`}
+            onBackClick={() => router.back()}
+          />
+        </PageHeader>
 
-      <Tab activeKey={activeTab} onChange={setActiveTab}>
-        <TabItem key="tab-0">{tabSpec[0].label}</TabItem>
-        <TabItem key="tab-1">{tabSpec[1].label}</TabItem>
-      </Tab>
+        {/* Direct child of .content, default size="main" */}
+        <Tab activeKey={activeTab} onChange={setActiveTab}>
+          <TabItem key="tab-0">{tabSpec[0].label}</TabItem>
+          <TabItem key="tab-1">{tabSpec[1].label}</TabItem>
+        </Tab>
 
-      {activeTab === 'tab-0' && (
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--mzn-spacing-4)', padding: 'var(--mzn-spacing-4)' }}>
-          {/* Render one <div> per field in tabSpec.fields */}
-          <div>
-            <Typography variant="caption" color="text-neutral-light">{fieldLabel}</Typography>
-            <Typography variant="body">{String(item[fieldName])}</Typography>
-          </div>
-        </div>
-      )}
+        <Section>
+          {activeTab === 'tab-0' && (
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--mzn-spacing-gap-comfort)' }}>
+              {/* Render one <div> per field in tabSpec.fields */}
+              <div>
+                <Typography variant="caption" color="text-neutral-light">{fieldLabel}</Typography>
+                <Typography variant="body">{String(item[fieldName])}</Typography>
+              </div>
+            </div>
+          )}
 
-      {activeTab === 'tab-1' && (
-        <Table
-          fullWidth
-          dataSource={filteredRelated}
-          columns={relatedColumns}
-          getRowKey={(row) => row.id}
-        />
-      )}
+          {activeTab === 'tab-1' && (
+            <Table
+              fullWidth
+              dataSource={filteredRelated}
+              columns={relatedColumns}
+              getRowKey={(row) => row.id}
+            />
+          )}
+        </Section>
+      </div>
     </div>
   );
 }
@@ -412,11 +492,12 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
-import { Button, Input, PageHeader } from '@mezzanine-ui/react';
+import { Button, Input, PageHeader, Section } from '@mezzanine-ui/react';
 import FormField from '@mezzanine-ui/react/Form/FormField';
 import { FormFieldLayout } from '@mezzanine-ui/core/form';
 import ContentHeader from '@mezzanine-ui/react/ContentHeader';
 import { useMock{Entity} } from '@/hooks/useMock{Entity}';
+import { contentStyle, pageStyle } from '@/utils/pageLayout';
 
 const {entity}FormSchema = yup.object({
   name: yup.string().required('請輸入名稱'),
@@ -443,48 +524,52 @@ export default function Create{Entity}Page(): ReactNode {
   }, [create, router]);
 
   return (
-    <div style={{ padding: 'var(--mzn-spacing-6)' }}>
-      <PageHeader>
-        <ContentHeader title="新增{entityLabel}" onBackClick={() => router.back()} />
-      </PageHeader>
+    <div style={pageStyle}>
+      <div style={contentStyle}>
+        <PageHeader>
+          <ContentHeader title="新增{entityLabel}" onBackClick={() => router.back()} />
+        </PageHeader>
 
-      <form
-        onSubmit={(e) => { void handleSubmit(handleFormSubmit)(e); }}
-        style={{ display: 'flex', flexDirection: 'column', gap: 'var(--mzn-spacing-4)', maxWidth: 720, marginTop: 'var(--mzn-spacing-6)' }}
-      >
-        <FormField
-          name="name"
-          label="名稱"
-          layout={FormFieldLayout.VERTICAL}
-          required
-          severity={errors.name ? 'error' : 'info'}
-          hintText={errors.name?.message}
-        >
-          <Input
-            fullWidth
-            placeholder="請輸入名稱"
-            error={!!errors.name}
-            name={register('name').name}
-            onChange={(e) => { void register('name').onChange(e); }}
-            onBlur={(e) => { void register('name').onBlur(e); }}
-            inputRef={register('name').ref}
-          />
-        </FormField>
-
-        {/* Additional fields — see COMPONENT_MAPPING.md */}
-
-        <div style={{ display: 'flex', gap: 'var(--mzn-spacing-3)', justifyContent: 'flex-end', marginTop: 'var(--mzn-spacing-4)' }}>
-          <Button
-            type="button"
-            variant="base-secondary"
-            onClick={() => router.back()}
-            disabled={isSubmitting}
+        <Section>
+          <form
+            onSubmit={(e) => { void handleSubmit(handleFormSubmit)(e); }}
+            style={{ display: 'flex', flexDirection: 'column', gap: 'var(--mzn-spacing-gap-comfort)', maxWidth: 720 }}
           >
-            取消
-          </Button>
-          <Button type="submit" loading={isSubmitting}>儲存</Button>
-        </div>
-      </form>
+            <FormField
+              name="name"
+              label="名稱"
+              layout={FormFieldLayout.VERTICAL}
+              required
+              severity={errors.name ? 'error' : 'info'}
+              hintText={errors.name?.message}
+            >
+              <Input
+                fullWidth
+                placeholder="請輸入名稱"
+                error={!!errors.name}
+                name={register('name').name}
+                onChange={(e) => { void register('name').onChange(e); }}
+                onBlur={(e) => { void register('name').onBlur(e); }}
+                inputRef={register('name').ref}
+              />
+            </FormField>
+
+            {/* Additional fields — see COMPONENT_MAPPING.md */}
+
+            <div style={{ display: 'flex', gap: 'var(--mzn-spacing-gap-calm)', justifyContent: 'flex-end', marginTop: 'var(--mzn-spacing-gap-comfort)' }}>
+              <Button
+                type="button"
+                variant="base-secondary"
+                onClick={() => router.back()}
+                disabled={isSubmitting}
+              >
+                取消
+              </Button>
+              <Button type="submit" loading={isSubmitting}>儲存</Button>
+            </div>
+          </form>
+        </Section>
+      </div>
     </div>
   );
 }
@@ -505,6 +590,7 @@ import { useMemo, type ReactNode } from 'react';
 import {
   Icon,
   PageHeader,
+  Section,
   Table,
   Tag,
   Typography,
@@ -514,16 +600,17 @@ import ContentHeader from '@mezzanine-ui/react/ContentHeader';
 import { BoxIcon, CheckCircleIcon, FolderMoveIcon } from '@mezzanine-ui/icons';
 import { useMockProduct } from '@/hooks/useMockProduct';
 import { useMockWarehouse } from '@/hooks/useMockWarehouse';
+import { contentStyle, pageStyle, sectionBodyStyle } from '@/utils/pageLayout';
 
 function StatCard({ title, value, icon }: { readonly title: string; readonly value: string | number; readonly icon: ReactNode }): ReactNode {
   return (
     <div style={{
-      padding: 'var(--mzn-spacing-6)',
-      borderRadius: 'var(--mzn-spacing-2)',
-      border: '1px solid var(--mzn-color-border)',
+      padding: 'var(--mzn-spacing-padding-vertical-relaxed) var(--mzn-spacing-padding-horizontal-relaxed)',
+      borderRadius: 'var(--mzn-radius-roomy)',
+      border: '1px solid var(--mzn-color-border-neutral)',
       display: 'flex',
       alignItems: 'center',
-      gap: 'var(--mzn-spacing-4)',
+      gap: 'var(--mzn-spacing-gap-comfort)',
     }}>
       {icon}
       <div>
@@ -557,48 +644,55 @@ export default function DashboardPage(): ReactNode {
   ], []);
 
   return (
-    <div style={{ padding: 'var(--mzn-spacing-6)' }}>
-      <PageHeader>
-        <ContentHeader title="總覽" description="營運資訊快覽" />
-      </PageHeader>
+    <div style={pageStyle}>
+      <div style={contentStyle}>
+        <PageHeader>
+          <ContentHeader title="總覽" description="營運資訊快覽" />
+        </PageHeader>
 
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-        gap: 'var(--mzn-spacing-4)',
-        marginTop: 'var(--mzn-spacing-4)',
-        marginBottom: 'var(--mzn-spacing-6)',
-      }}>
-        <StatCard title="商品總數" value={stats.productCount} icon={<Icon icon={BoxIcon} size={24} />} />
-        <StatCard title="倉庫數量" value={stats.warehouseCount} icon={<Icon icon={FolderMoveIcon} size={24} />} />
-        <StatCard title="啟用商品" value={stats.activeProducts} icon={<Icon icon={CheckCircleIcon} size={24} />} />
-      </div>
+        <Section>
+          <div style={{ ...sectionBodyStyle, rowGap: 'var(--mzn-spacing-gap-spacious)' }}>
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+              gap: 'var(--mzn-spacing-gap-comfort)',
+            }}>
+              <StatCard title="商品總數" value={stats.productCount} icon={<Icon icon={BoxIcon} size={24} />} />
+              <StatCard title="倉庫數量" value={stats.warehouseCount} icon={<Icon icon={FolderMoveIcon} size={24} />} />
+              <StatCard title="啟用商品" value={stats.activeProducts} icon={<Icon icon={CheckCircleIcon} size={24} />} />
+            </div>
 
-      <Typography variant="h5" style={{ marginBottom: 'var(--mzn-spacing-3)' }}>狀態分佈</Typography>
-      <div style={{ display: 'flex', gap: 'var(--mzn-spacing-3)', flexWrap: 'wrap', marginBottom: 'var(--mzn-spacing-6)' }}>
-        <Tag>{`啟用中: ${stats.activeProducts}`}</Tag>
-        <Tag>{`停用: ${stats.productCount - stats.activeProducts}`}</Tag>
-      </div>
+            <div>
+              <Typography variant="h5" style={{ marginBottom: 'var(--mzn-spacing-gap-calm)' }}>狀態分佈</Typography>
+              <div style={{ display: 'flex', gap: 'var(--mzn-spacing-gap-calm)', flexWrap: 'wrap' }}>
+                <Tag>{`啟用中: ${stats.activeProducts}`}</Tag>
+                <Tag>{`停用: ${stats.productCount - stats.activeProducts}`}</Tag>
+              </div>
+            </div>
 
-      <Typography variant="h5" style={{ marginBottom: 'var(--mzn-spacing-3)' }}>最近異動</Typography>
-      <Table
-        fullWidth
-        dataSource={recentProducts}
-        columns={recentProductColumns}
-        getRowKey={(row) => row.id}
-      />
+            <div>
+              <Typography variant="h5" style={{ marginBottom: 'var(--mzn-spacing-gap-calm)' }}>最近異動</Typography>
+              <Table
+                fullWidth
+                dataSource={recentProducts}
+                columns={recentProductColumns}
+                getRowKey={(row) => row.id}
+              />
+            </div>
 
-      <div style={{
-        marginTop: 'var(--mzn-spacing-6)',
-        padding: 'var(--mzn-spacing-8)',
-        border: '2px dashed var(--mzn-color-border)',
-        borderRadius: 'var(--mzn-spacing-2)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        minHeight: 200,
-      }}>
-        <Typography color="text-neutral-light">圖表區域（待整合）</Typography>
+            <div style={{
+              padding: 'var(--mzn-spacing-padding-vertical-breath) var(--mzn-spacing-padding-horizontal-breath)',
+              border: '2px dashed var(--mzn-color-border-neutral)',
+              borderRadius: 'var(--mzn-radius-roomy)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              minHeight: 200,
+            }}>
+              <Typography color="text-neutral-light">圖表區域（待整合）</Typography>
+            </div>
+          </div>
+        </Section>
       </div>
     </div>
   );
@@ -692,9 +786,15 @@ Every page and component file **must** start with `'use client'` since every pro
 
 ### Mezzanine-UI Spacing
 
-Use CSS variables for spacing, never hardcoded pixels:
+Use the semantic CSS variables for spacing, never hardcoded pixels. Numeric tokens such as `--mzn-spacing-6` are **not defined** by `@mezzanine-ui/system`; a declaration using them is silently dropped.
 
-- `var(--mzn-spacing-1)` … `var(--mzn-spacing-8)`
+| Purpose                    | Token                                                                      | Default value |
+| -------------------------- | -------------------------------------------------------------------------- | ------------- |
+| Gap between items          | `--mzn-spacing-gap-tight` / `base` / `calm` / `comfort` / `spacious`       | 4 / 8 / 12 / 16 / 24 |
+| Horizontal padding         | `--mzn-spacing-padding-horizontal-base` / `comfort` / `spacious` / `open` / `relaxed` / `breath` | 8 / 12 / 16 / 20 / 24 / 32 |
+| Vertical padding           | `--mzn-spacing-padding-vertical-base` / `comfort` / `spacious` / `generous` / `relaxed` / `breath` | 8 / 12 / 16 / 20 / 24 / 32 |
+| Border radius              | `--mzn-radius-base` / `roomy`                                              | 4 / 8 |
+| Neutral border colour      | `--mzn-color-border-neutral`                                               | gray-400 |
 
 ### Date Formatting
 

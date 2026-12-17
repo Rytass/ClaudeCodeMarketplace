@@ -145,7 +145,7 @@ body {
 
 ## Page Header Pattern
 
-Every page inside `(admin)/` should render a page header at the top of its content. Use the `PageHeader` + `ContentHeader` pair:
+Every page inside `(admin)/` should render a page header at the top of its content. `Layout.Main` adds no padding, so each page uses the skeleton in `PAGE_PATTERNS.md` → Page Skeleton (`PageHeader` and `Section` share one `.content` container). Use the `PageHeader` + `ContentHeader` pair:
 
 ```tsx
 import { PageHeader, Button } from '@mezzanine-ui/react';

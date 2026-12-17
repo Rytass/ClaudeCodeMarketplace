@@ -25,7 +25,8 @@ You will receive:
 - **Static export**: `next.config.js` must use `output: 'export'`
 - **'use client'**: Every page and component file must start with `'use client'`
 - **TypeScript strict**: No `any` type, explicit return types on all functions
-- **Mezzanine spacing**: Use `var(--mzn-spacing-*)` CSS variables, never hardcoded pixels
+- **Mezzanine spacing**: Use the semantic `var(--mzn-spacing-gap-*)` / `var(--mzn-spacing-padding-*)` CSS variables (never numeric `--mzn-spacing-N`, which are undefined), never hardcoded pixels
+- **Page layout**: Every page follows the skeleton in `references/PAGE_PATTERNS.md` → Page Skeleton (`.page` > `.content` > `PageHeader` + `Section`; no wrapper that pads only the `Section`; `Table` / forms inside `Section`; `PageFooter` outside `.content`). The project's own page-spacing rules win if they exist
 - **Calendar provider**: If any date/time component appears anywhere in the prototype, the root layout MUST wrap children with `<CalendarConfigProvider methods={CalendarMethodsMoment}>` — otherwise pickers throw `Cannot find values in your context`
 
 ## Reference Files
@@ -91,6 +92,7 @@ Execute the following 6 steps in order.
    - `src/app/(admin)/`
    - `src/hooks/`
    - `src/types/`
+   - `src/utils/` (with `pageLayout.ts` from `references/PAGE_PATTERNS.md` → Page Skeleton)
 
 ### Step 2: Create Layout and Theme
 
@@ -173,10 +175,10 @@ For each page in `projectSpec.pages`, generate the page files following the patt
    - Pagination state (`useState<number>(1)`)
    - Modal state for create/edit
    - Page header rendered via `<PageHeader><ContentHeader title="..." onBackClick?>{actionButtons}</ContentHeader></PageHeader>` (import `ContentHeader` from `@mezzanine-ui/react/ContentHeader`)
-   - Optional `<Tab>` above the table when the entity has status-based tabs
+   - Optional `<Tab>` (direct child of `.content`) above the `Section` when the entity has status-based tabs
    - Optional filter row (see `PAGE_PATTERNS.md`)
    - Column definitions using `references/COMPONENT_MAPPING.md` rules
-   - `<Table>` from `@mezzanine-ui/react` with native `actions`, `pagination`, and (when orderable) `draggable` props
+   - `<Section>` containing `<Table>` from `@mezzanine-ui/react` with native `actions` and (when orderable) `draggable` props, followed by `<Pagination>` with a gap in between (`sectionBodyStyle`)
 2. Create `_components/{Entity}FormModal.tsx`:
    - `<Modal>` + `<ModalHeader>` + `<form onSubmit={handleSubmit(...)}>`
    - Yup schema (`{entity}FormSchema`) + `useForm({ resolver: yupResolver(...) })`
@@ -187,12 +189,12 @@ For each page in `projectSpec.pages`, generate the page files following the patt
 **For `detail` pages** (`app/(admin)/{route}/[id]/page.tsx`):
 - `<PageHeader>` + `<ContentHeader title onBackClick>` header
 - Use `useParams` to get the entity ID, find the item from mock data
-- Render fields in a two-column grid using `<Typography>`
+- Render fields in a two-column grid using `<Typography>`, inside `<Section>`
 - Multi-tab layouts: use `<Tab activeKey onChange>` with `<TabItem key>` then conditionally render each tab body (field grid or related `<Table>`)
 
 **For `form` pages** (`app/(admin)/{route}/create/page.tsx`):
 - `<PageHeader>` + `<ContentHeader title>`
-- `<form onSubmit={handleSubmit(onSubmit)}>` with `FormField` + primitives (yup schema as in the modal)
+- `<form onSubmit={handleSubmit(onSubmit)}>` inside `<Section>` with `FormField` + primitives (yup schema as in the modal)
 - Bottom action row: `<Button variant="base-secondary" onClick={() => router.back()}>取消</Button>` + `<Button type="submit">儲存</Button>`
 
 **For `dashboard` pages** (`app/(admin)/page.tsx`):
@@ -238,7 +240,7 @@ After completing each step, report progress:
 - Every `.tsx` file must start with `'use client'`
 - Do NOT create `app/api/` routes or server-side data fetching
 - Do NOT use `fetch()`, `axios`, or any HTTP client
-- Do NOT hardcode pixel values — use `var(--mzn-spacing-*)` or mezzanine-ui component props
+- Do NOT hardcode pixel values — use `var(--mzn-spacing-gap-*)` / `var(--mzn-spacing-padding-*)` or mezzanine-ui component props
 - Do NOT add any deprecated Mezzanine-UI companion packages (admin-components wrappers, react-hook-form field packs, etc.); compose primitives from `@mezzanine-ui/react` directly
 - All entity data types must have `id: string` field
 - `<Table>` columns require a `key` string; map entity `id` to `rowKey` using `getRowKey={(row) => row.id}` (see `plugin:mezzanine-ui:using-mezzanine-ui-react` → `components/Table.md`)

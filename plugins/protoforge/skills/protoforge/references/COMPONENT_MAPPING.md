@@ -89,7 +89,7 @@ const statusLabels: Record<string, string> = {
 {
   key: 'tags', title: '標籤', width: 200,
   render: (source) => (
-    <div style={{ display: 'flex', gap: 'var(--mzn-spacing-1)', flexWrap: 'wrap' }}>
+    <div style={{ display: 'flex', gap: 'var(--mzn-spacing-gap-tight)', flexWrap: 'wrap' }}>
       {source.tags.map((tag: string) => <Tag key={tag}>{tag}</Tag>)}
     </div>
   ),
@@ -100,7 +100,7 @@ const statusLabels: Record<string, string> = {
   key: 'image', title: '圖片', width: 80,
   render: (source) =>
     source.imageUrl
-      ? <img src={source.imageUrl} alt="" style={{ width: 48, height: 48, objectFit: 'cover', borderRadius: 'var(--mzn-spacing-1)' }} />
+      ? <img src={source.imageUrl} alt="" style={{ width: 48, height: 48, objectFit: 'cover', borderRadius: 'var(--mzn-radius-base)' }} />
       : <Typography color="text-neutral-light">—</Typography>,
 }
 ```
@@ -188,12 +188,12 @@ const {
 
 ## Filter Row Pattern
 
-Filter rows live **outside** any `<Table>` — render them in a flex container above the table. Use the same `FormField` + primitives pattern; the filter state is typically its own `useForm<FilterValues>()` and a "搜尋" button triggers `handleSubmit`.
+Filter rows live **outside** any `<Table>` — render them in a flex container above the table, inside the same `<Section>` as the table (add no extra padding; `Section` already provides it, see `PAGE_PATTERNS.md` → Page Skeleton). A Mezzanine `FilterArea` (default `size="main"`) instead goes directly under `.content`, outside `Section`. Use the same `FormField` + primitives pattern; the filter state is typically its own `useForm<FilterValues>()` and a "搜尋" button triggers `handleSubmit`.
 
 ```tsx
 <form
   onSubmit={filterMethods.handleSubmit(onFilter)}
-  style={{ display: 'flex', gap: 'var(--mzn-spacing-4)', alignItems: 'flex-end', flexWrap: 'wrap', padding: 'var(--mzn-spacing-4)' }}
+  style={{ display: 'flex', gap: 'var(--mzn-spacing-gap-comfort)', alignItems: 'flex-end', flexWrap: 'wrap' }}
 >
   <FormField name="keyword" label="關鍵字" layout={FormFieldLayout.VERTICAL}>
     <Input
