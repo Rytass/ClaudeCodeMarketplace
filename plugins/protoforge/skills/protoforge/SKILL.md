@@ -14,7 +14,7 @@ ProtoForge transforms RFP / project specification documents into fully functiona
 - **`@mezzanine-ui/react`** primitives composed directly (`Navigation`, `Layout`, `Table`, `Tab`, `PageHeader`, `FormField`, `Input`, `Select`, `DatePicker`, `Modal`, …)
 - **`react-hook-form` + `yup`** forms using the manual `register()` binding pattern (see `plugin:project-rule:scaffolding-nextjs-page` → `FORM_MODAL_TEMPLATE.md`)
 - **@faker-js/faker (zh_TW)** for realistic mock data
-- **useState-based CRUD** for full interactivity without a backend
+- **Shared in-memory CRUD store** (module-level, `useSyncExternalStore`) so list, detail and create pages see the same data, without a backend
 
 Component APIs are not repeated here — defer to `plugin:mezzanine-ui:using-mezzanine-ui-react` for all primitives.
 
