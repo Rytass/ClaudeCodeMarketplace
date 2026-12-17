@@ -215,7 +215,10 @@ export const appConfig: ApplicationConfig = {
 .page {
   display: flex;
   flex-direction: column;
-  min-block-size: 100%;
+  // 標準外殼（Navigation 與 Layout.Main 並列於 Layout）：短頁頁尾貼視窗底部。
+  // 外殼上方另有固定頁首列：改 calc(100dvh - 頁首高度)；父層有固定高度：改 block-size: 100%，並在 &__content 加 overflow-y: auto。
+  // 不用 min-block-size: 100%：mznLayoutMain 沒有固定高度，百分比不生效，短頁頁尾會停在中段。
+  min-block-size: 100dvh;
 
   &__content {
     display: flex;
@@ -318,7 +321,7 @@ export class FeaturePage {}
 :host {
   display: flex;
   flex-direction: column;
-  min-block-size: 100%;
+  min-block-size: 100dvh; // 高度寫法與其他情況見前一段 .page
 }
 
 .feature-page {

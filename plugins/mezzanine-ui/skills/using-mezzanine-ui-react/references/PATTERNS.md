@@ -92,7 +92,10 @@ function ProductListPage() {
 .page {
   display: flex;
   flex-direction: column;
-  min-height: 100%;
+  // 標準外殼（Navigation 與 Layout.Main 並列於 Layout）：短頁頁尾貼視窗底部。
+  // 外殼上方另有固定頁首列：改 calc(100dvh - 頁首高度)；父層有固定高度：改 height: 100%，並在 .content 加 overflow-y: auto。
+  // 不用 min-height: 100%：Layout.Main 沒有固定高度，百分比不生效，短頁頁尾會停在中段。
+  min-height: 100dvh;
 }
 
 .content {
