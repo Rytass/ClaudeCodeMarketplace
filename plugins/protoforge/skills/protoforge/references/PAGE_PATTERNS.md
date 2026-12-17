@@ -15,11 +15,15 @@ Generate `src/utils/pageLayout.ts` once per project; pages import the style obje
 ```ts
 import type { CSSProperties } from 'react';
 
-/** `.page`: stacks `.content` and `PageFooter`; no horizontal padding. */
+/**
+ * `.page`: stacks `.content` and `PageFooter`; no horizontal padding.
+ * `100dvh`, not `100%`: `Layout.Main` has no definite height, so a percentage would leave PageFooter mid-page.
+ * For a grey page add: backgroundColor: 'var(--mzn-color-layer-1)'
+ */
 export const pageStyle: CSSProperties = {
   display: 'flex',
   flexDirection: 'column',
-  minHeight: '100%',
+  minHeight: '100dvh',
   width: '100%',
 };
 
@@ -281,7 +285,7 @@ export function {Entity}FormModal({
     <Modal modalType="standard" open={open} onClose={onClose}>
       <ModalHeader title={isEditMode ? '編輯{entityLabel}' : '新增{entityLabel}'} />
       <form onSubmit={(e) => { void handleSubmit(handleFormSubmit)(e); }}>
-        <div style={{ minWidth: 400, padding: 'var(--mzn-spacing-padding-vertical-generous) var(--mzn-spacing-padding-horizontal-open)', display: 'flex', flexDirection: 'column', gap: 'var(--mzn-spacing-gap-comfort)' }}>
+        <div style={{ minWidth: 400, padding: 'var(--mzn-spacing-padding-vertical-generous) var(--mzn-spacing-padding-horizontal-relaxed)', display: 'flex', flexDirection: 'column', gap: 'var(--mzn-spacing-gap-comfort)' }}>
           <FormField
             name="name"
             label="名稱"
