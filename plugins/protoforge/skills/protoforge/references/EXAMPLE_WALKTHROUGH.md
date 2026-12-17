@@ -294,7 +294,7 @@ import {
   Tag,
   Typography,
 } from '@mezzanine-ui/react';
-import type { TableColumn } from '@mezzanine-ui/react';
+import type { TableActionItem, TableColumn } from '@mezzanine-ui/react';
 import ContentHeader from '@mezzanine-ui/react/ContentHeader';
 import { DownloadIcon } from '@mezzanine-ui/icons';
 import { format } from 'date-fns';
@@ -382,11 +382,10 @@ export default function ProductListPage(): JSX.Element {
               fullWidth
               dataSource={paginatedData}
               columns={columns}
-              getRowKey={(row) => row.id}
               actions={{
-                items: (source) => [
-                  { key: 'edit', text: '編輯', onClick: () => handleEdit(source) },
-                  { key: 'delete', text: '刪除', danger: true, onClick: () => handleDelete(source) },
+                render: (): TableActionItem<MockProduct>[] => [
+                  { name: '編輯', onClick: (row) => handleEdit(row) },
+                  { name: '刪除', variant: 'destructive-text-link', onClick: (row) => handleDelete(row) },
                 ],
               }}
             />

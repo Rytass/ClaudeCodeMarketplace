@@ -103,7 +103,7 @@ import {
   Tag,
   Typography,
 } from '@mezzanine-ui/react';
-import type { TableColumn } from '@mezzanine-ui/react';
+import type { TableActionItem, TableColumn } from '@mezzanine-ui/react';
 import ContentHeader from '@mezzanine-ui/react/ContentHeader';
 import { useMock{Entity} } from '@/hooks/useMock{Entity}';
 import { {Entity}FormModal } from './_components/{Entity}FormModal';
@@ -183,11 +183,10 @@ export default function {Entity}ListPage(): JSX.Element {
               fullWidth
               dataSource={paginatedData}
               columns={columns}
-              getRowKey={(row) => row.id}
               actions={{
-                items: (source) => [
-                  { key: 'edit', text: '編輯', onClick: () => handleEdit(source) },
-                  { key: 'delete', text: '刪除', danger: true, onClick: () => handleDelete(source) },
+                render: (): TableActionItem<Mock{Entity}>[] => [
+                  { name: '編輯', onClick: (row) => handleEdit(row) },
+                  { name: '刪除', variant: 'destructive-text-link', onClick: (row) => handleDelete(row) },
                 ],
               }}
             />
@@ -352,16 +351,7 @@ When `PageSpec.orderable` is `true`, enable `<Table>`'s native `draggable` (the 
   fullWidth
   dataSource={orderedItems}
   columns={columns}
-  getRowKey={(row) => row.id}
-  draggable={{
-    onDragEnd: ({ sourceIndex, destinationIndex }) => {
-      setOrderedItems((prev) => {
-        const item = prev[sourceIndex];
-        const without = [...prev.slice(0, sourceIndex), ...prev.slice(sourceIndex + 1)];
-        return [...without.slice(0, destinationIndex), item, ...without.slice(destinationIndex)];
-      });
-    },
-  }}
+  draggable={{ enabled: true, onDragEnd: (next) => setOrderedItems(next) }}
 />
 ```
 
@@ -461,7 +451,6 @@ export default function {Entity}DetailPage(): JSX.Element {
               fullWidth
               dataSource={filteredRelated}
               columns={relatedColumns}
-              getRowKey={(row) => row.id}
             />
           )}
         </Section>
@@ -680,7 +669,6 @@ export default function DashboardPage(): ReactNode {
                 fullWidth
                 dataSource={recentProducts}
                 columns={recentProductColumns}
-                getRowKey={(row) => row.id}
               />
             </div>
 

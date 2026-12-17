@@ -179,7 +179,7 @@ For each page in `projectSpec.pages`, generate the page files following the patt
    - Optional `<Tab>` (direct child of `.content`) above the `Section` when the entity has status-based tabs
    - Optional filter row (see `PAGE_PATTERNS.md`)
    - Column definitions using `references/COMPONENT_MAPPING.md` rules
-   - `<Section>` containing `<Table>` from `@mezzanine-ui/react` with native `actions` and (when orderable) `draggable` props, followed by `<Pagination>` with a gap in between (`sectionBodyStyle`)
+   - `<Section>` containing `<Table>` from `@mezzanine-ui/react` with native `actions={{ render }}` and (when orderable) `draggable={{ enabled, onDragEnd }}` props, followed by `<Pagination>` with a gap in between (`sectionBodyStyle`)
 2. Create `_components/{Entity}FormModal.tsx`:
    - `<Modal>` + `<ModalHeader>` + `<form onSubmit={handleSubmit(...)}>`
    - Yup schema (`{entity}FormSchema`) + `useForm({ resolver: yupResolver(...) })`
@@ -244,7 +244,7 @@ After completing each step, report progress:
 - Do NOT hardcode pixel values — use `var(--mzn-spacing-gap-*)` / `var(--mzn-spacing-padding-*)` or mezzanine-ui component props
 - Do NOT add any deprecated Mezzanine-UI companion packages (admin-components wrappers, react-hook-form field packs, etc.); compose primitives from `@mezzanine-ui/react` directly
 - All entity data types must have `id: string` field
-- `<Table>` columns require a `key` string; map entity `id` to `rowKey` using `getRowKey={(row) => row.id}` (see `plugin:mezzanine-ui:using-mezzanine-ui-react` → `components/Table.md`)
+- `<Table>` columns require a `key` string; rows are keyed by their `id` automatically — there is no `getRowKey` / `rowKey` prop (see `plugin:mezzanine-ui:using-mezzanine-ui-react` → `components/Table.md`)
 - Use `useMemo` for column definitions and derived data
 - Use `useCallback` for event handlers passed as props
 - Select option objects use Mezzanine's `{ id: string; name: string }` shape (`Select` / `AutoComplete`); radio / checkbox groups use the component's native option format — consult the using-mezzanine-ui-react component docs before assuming
