@@ -136,10 +136,11 @@ const statusLabels: Record<string, string> = {
 
 ```tsx
 const categoryOptions = [
-  { id: 'raw', name: '原物料' },
-  { id: 'semi', name: '半成品' },
-  { id: 'finished', name: '成品' },
+  { id: '原物料', name: '原物料' },
+  { id: '半成品', name: '半成品' },
+  { id: '成品', name: '成品' },
 ];
+// Option `id` MUST equal the value the mock stores (see MOCK_DATA.md → Option ids = stored values).
 const { field: categoryField } = useController({ name: 'category', control });
 
 <FormField
@@ -170,7 +171,7 @@ const { field: categoryField } = useController({ name: 'category', control });
 const productFormSchema = yup.object({
   name: yup.string().required('請輸入商品名稱').max(100, '商品名稱不得超過 100 字'),
   sku: yup.string().required('請輸入 SKU').matches(/^[A-Z0-9]{4,12}$/, 'SKU 須為 4-12 位大寫英數字'),
-  category: yup.string().required('請選擇分類').oneOf(['raw', 'semi', 'finished']),
+  category: yup.string().required('請選擇分類').oneOf(['原物料', '半成品', '成品']),
   price: yup.number().required('請輸入單價').min(1).max(999999),
   isActive: yup.boolean().required(),
 });
@@ -185,7 +186,7 @@ const {
   formState: { errors },
 } = useForm<ProductFormData>({
   resolver: yupResolver(productFormSchema),
-  defaultValues: { name: '', sku: '', category: 'raw', price: 1, isActive: true },
+  defaultValues: { name: '', sku: '', category: '原物料', price: 1, isActive: true },
 });
 ```
 
