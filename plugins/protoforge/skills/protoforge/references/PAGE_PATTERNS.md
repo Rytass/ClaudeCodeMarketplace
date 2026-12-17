@@ -110,7 +110,7 @@ import { {Entity}FormModal } from './_components/{Entity}FormModal';
 import { contentStyle, pageStyle, sectionBodyStyle } from '@/utils/pageLayout';
 import type { Mock{Entity} } from '@/types';
 
-export default function {Entity}ListPage(): JSX.Element {
+export default function {Entity}ListPage(): ReactNode {
   const { items, create, update, remove } = useMock{Entity}();
 
   const [page, setPage] = useState<number>(1);
@@ -228,6 +228,12 @@ import FormField from '@mezzanine-ui/react/Form/FormField';
 import { FormFieldLayout } from '@mezzanine-ui/core/form';
 import type { Mock{Entity} } from '@/types';
 
+const categoryOptions = [
+  { id: 'raw', name: '原物料' },
+  { id: 'semi', name: '半成品' },
+  { id: 'finished', name: '成品' },
+];
+
 const {entity}FormSchema = yup.object({
   name: yup.string().required('請輸入名稱').max(100),
   category: yup.string().required('請選擇分類'),
@@ -315,13 +321,9 @@ export function {Entity}FormModal({
             <Select
               fullWidth
               placeholder="請選擇分類"
-              value={categoryField.value}
-              onChange={categoryField.onChange}
-              options={[
-                { id: 'raw', name: '原物料' },
-                { id: 'semi', name: '半成品' },
-                { id: 'finished', name: '成品' },
-              ]}
+              value={categoryOptions.find((o) => o.id === categoryField.value) ?? null}
+              onChange={(o) => categoryField.onChange(o?.id ?? '')}
+              options={categoryOptions}
             />
           </FormField>
 
@@ -656,15 +658,15 @@ export default function DashboardPage(): ReactNode {
             </div>
 
             <div>
-              <Typography variant="h5" style={{ marginBottom: 'var(--mzn-spacing-gap-calm)' }}>狀態分佈</Typography>
+              <Typography variant="h3" style={{ marginBottom: 'var(--mzn-spacing-gap-calm)' }}>狀態分佈</Typography>
               <div style={{ display: 'flex', gap: 'var(--mzn-spacing-gap-calm)', flexWrap: 'wrap' }}>
-                <Tag>{`啟用中: ${stats.activeProducts}`}</Tag>
-                <Tag>{`停用: ${stats.productCount - stats.activeProducts}`}</Tag>
+                <Tag label={`啟用中: ${stats.activeProducts}`} />
+                <Tag label={`停用: ${stats.productCount - stats.activeProducts}`} />
               </div>
             </div>
 
             <div>
-              <Typography variant="h5" style={{ marginBottom: 'var(--mzn-spacing-gap-calm)' }}>最近異動</Typography>
+              <Typography variant="h3" style={{ marginBottom: 'var(--mzn-spacing-gap-calm)' }}>最近異動</Typography>
               <Table
                 fullWidth
                 dataSource={recentProducts}
@@ -749,7 +751,7 @@ export function downloadCSV<T extends Record<string, unknown>>(
 Put the export button inside `<ContentHeader>` alongside the primary create button:
 
 ```tsx
-import { Button, Icon, PageHeader } from '@mezzanine-ui/react';
+import { Button, PageHeader } from '@mezzanine-ui/react';
 import ContentHeader from '@mezzanine-ui/react/ContentHeader';
 import { DownloadIcon } from '@mezzanine-ui/icons';
 import { downloadCSV } from '@/utils/downloadCSV';
@@ -758,7 +760,7 @@ import { downloadCSV } from '@/utils/downloadCSV';
   <ContentHeader title="商品管理">
     <Button
       variant="base-secondary"
-      prefix={<Icon icon={DownloadIcon} />}
+      icon={DownloadIcon}
       onClick={() => downloadCSV(items, exportColumns, 'products')}
     >
       匯出 CSV

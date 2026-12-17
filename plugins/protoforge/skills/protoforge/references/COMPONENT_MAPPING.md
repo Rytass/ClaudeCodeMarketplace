@@ -73,7 +73,7 @@ import * as yup from 'yup';
 // boolean (Tag)
 {
   key: 'isActive', title: '狀態', width: 100,
-  render: (source) => <Tag>{source.isActive ? '啟用' : '停用'}</Tag>,
+  render: (source) => <Tag label={source.isActive ? '啟用' : '停用'} />,
 }
 
 // enum
@@ -82,7 +82,7 @@ const statusLabels: Record<string, string> = {
 };
 {
   key: 'status', title: '審核狀態', width: 120,
-  render: (source) => <Tag>{statusLabels[source.status] ?? source.status}</Tag>,
+  render: (source) => <Tag label={statusLabels[source.status] ?? source.status} />,
 }
 
 // multiselect
@@ -90,7 +90,7 @@ const statusLabels: Record<string, string> = {
   key: 'tags', title: '標籤', width: 200,
   render: (source) => (
     <div style={{ display: 'flex', gap: 'var(--mzn-spacing-gap-tight)', flexWrap: 'wrap' }}>
-      {source.tags.map((tag: string) => <Tag key={tag}>{tag}</Tag>)}
+      {source.tags.map((tag: string) => <Tag key={tag} label={tag} />)}
     </div>
   ),
 }
@@ -135,6 +135,11 @@ const statusLabels: Record<string, string> = {
 ### Enum / Select (useController)
 
 ```tsx
+const categoryOptions = [
+  { id: 'raw', name: '原物料' },
+  { id: 'semi', name: '半成品' },
+  { id: 'finished', name: '成品' },
+];
 const { field: categoryField } = useController({ name: 'category', control });
 
 <FormField
@@ -148,17 +153,15 @@ const { field: categoryField } = useController({ name: 'category', control });
   <Select
     fullWidth
     placeholder="請選擇分類"
-    value={categoryField.value}
-    onChange={categoryField.onChange}
-    options={[
-      { id: 'raw', name: '原物料' },
-      { id: 'semi', name: '半成品' },
-      { id: 'finished', name: '成品' },
-    ]}
+    value={categoryOptions.find((o) => o.id === categoryField.value) ?? null}
+    onChange={(o) => categoryField.onChange(o?.id ?? '')}
+    options={categoryOptions}
   />
 </FormField>
 ```
 
+> `Select` takes and returns a whole `{ id, name }` option (or `null`), so map to/from the form's string id as above; `mode="multiple"` uses `SelectValue[]` the same way.
+>
 > For any other primitive (`DatePicker`, `Upload`, `AutoComplete`, `RadioGroup`, `Textarea`…), read the corresponding `plugin:mezzanine-ui:using-mezzanine-ui-react` → `components/<Name>.md` file for exact props, then follow the same binding recipe above.
 
 ## Yup Schema Example

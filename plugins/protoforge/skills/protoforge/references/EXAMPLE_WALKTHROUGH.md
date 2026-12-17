@@ -304,7 +304,7 @@ import { contentStyle, pageStyle, sectionBodyStyle } from '@/utils/pageLayout';
 import { ProductFormModal } from './_components/ProductFormModal';
 import type { MockProduct } from '@/types';
 
-export default function ProductListPage(): JSX.Element {
+export default function ProductListPage(): ReactNode {
   const { items, create, update, remove } = useMockProduct();
   const [page, setPage] = useState<number>(1);
   const pageSize = 10;
@@ -324,7 +324,7 @@ export default function ProductListPage(): JSX.Element {
     { key: 'sku', title: 'SKU', dataIndex: 'sku', width: 150 },
     {
       key: 'category', title: '分類', width: 100,
-      render: (source) => <Tag>{source.category}</Tag>,
+      render: (source) => <Tag label={source.category} />,
     },
     {
       key: 'price', title: '單價', width: 120, align: 'end',
@@ -339,7 +339,7 @@ export default function ProductListPage(): JSX.Element {
     },
     {
       key: 'isActive', title: '啟用狀態', width: 100,
-      render: (source) => <Tag>{source.isActive ? '啟用' : '停用'}</Tag>,
+      render: (source) => <Tag label={source.isActive ? '啟用' : '停用'} />,
     },
     {
       key: 'createdAt', title: '建立日期', width: 150,
@@ -367,7 +367,7 @@ export default function ProductListPage(): JSX.Element {
           <ContentHeader title="商品管理">
             <Button
               variant="base-secondary"
-              prefix={<Icon icon={DownloadIcon} />}
+              icon={DownloadIcon}
               onClick={() => downloadCSV(items, exportColumns, 'products')}
             >
               匯出 CSV
