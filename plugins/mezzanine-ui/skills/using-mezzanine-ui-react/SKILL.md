@@ -224,7 +224,9 @@ export default function ProductListPage(): JSX.Element {
   display: flex;
   flex-direction: column;
   // 標準外殼（Navigation 與 Layout.Main 並列於 Layout）：短頁頁尾貼視窗底部。
-  // 外殼上方另有固定頁首列：改 calc(100dvh - 頁首高度)；父層有固定高度：改 height: 100%，並在 .content 加 overflow-y: auto。
+  // 頁面上方另有固定列（Layout 上方或 Layout.Main 內的頁首、橫幅）：改 calc(100dvh - 該列高度)。
+  // 只有 .page 的「直接父層」有固定高度時，才改 height: 100%，並在 .content 加 overflow-y: auto；
+  // 只把 Layout 或 body 鎖在視窗高度、由主區內捲時，維持 100dvh。
   // 不用 min-height: 100%：Layout.Main 沒有固定高度，百分比不生效，短頁頁尾會停在中段。
   min-height: 100dvh;
   width: 100%;
