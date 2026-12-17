@@ -65,13 +65,13 @@ Create `main.scss`:
 
 // Set design system variables
 :root {
-  @include mzn-system.palette-variables(light);
+  @include mzn-system.colors(light);
   @include mzn-system.common-variables(default);
 }
 
 // Dark mode
 [data-theme='dark'] {
-  @include mzn-system.palette-variables(dark);
+  @include mzn-system.colors(dark);
 }
 
 // Compact mode
