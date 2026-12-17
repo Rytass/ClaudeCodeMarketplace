@@ -590,12 +590,12 @@ SCSS usage:
 
 // Set variables
 :root {
-  @include mzn-system.palette-variables(light);
+  @include mzn-system.colors(light);
   @include mzn-system.common-variables(default);
 }
 
 [data-theme='dark'] {
-  @include mzn-system.palette-variables(dark);
+  @include mzn-system.colors(dark);
 }
 
 [data-density='compact'] {
@@ -636,8 +636,17 @@ $custom-palette: (
 );
 
 :root {
-  @include mzn-system.palette-variables(light, $custom-palette);
+  @include mzn-system.colors(light, $custom-palette);
 }
+
+// 深色模式要再帶一次（只覆寫的 token 才會變，其餘沿用預設）
+[data-theme='dark'] {
+  @include mzn-system.colors(dark, $custom-palette);
+}
+
+// 簽名：colors($mode: 'light', $semantic: (), $primitives: ())
+// 第 3 個參數覆寫原始色階（亮色、深色兩處都要帶），例如品牌色：
+// colors(light, $custom-palette, (brand: (500: #ff0000)))
 ```
 
 ### Custom Spacing
