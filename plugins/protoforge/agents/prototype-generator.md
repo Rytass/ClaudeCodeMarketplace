@@ -103,12 +103,12 @@ Execute the following 6 steps in order.
 @use '~@mezzanine-ui/core' as mzn-core;
 
 :root {
-  @include mzn-system.palette-variables(light);
+  @include mzn-system.colors(light);
   @include mzn-system.common-variables(default);
 }
 
 [data-theme='dark'] {
-  @include mzn-system.palette-variables(dark);
+  @include mzn-system.colors(dark);
 }
 
 @include mzn-core.styles();
