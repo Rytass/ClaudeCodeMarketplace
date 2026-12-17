@@ -130,7 +130,8 @@ html, body {
    - Wrap the entire tree in `<CalendarConfigProvider methods={CalendarMethodsMoment}>` (`CalendarConfigProvider` from `@mezzanine-ui/react`; `CalendarMethodsMoment` is the default export of `@mezzanine-ui/core/calendarMethodsMoment`)
    - Render `<Navigation>` with `NavigationHeader`, `NavigationOptionCategory` / `NavigationOption` built from `projectSpec.navigation`
      - Derive `activatedPath` from `usePathname()` by splitting on `/` and filtering empties
-     - Use `useRouter().push(href)` inside `onOptionClick` (or attach `href` directly to `NavigationOption`)
+     - Attach `href` to every `NavigationOption` and pass `optionsAnchorComponent={Link}` (`next/link`); do NOT use `onOptionClick` + `router.push` (Navigation fires it on mount and redirects)
+     - The home option uses `id="dashboard"`; map `pathname === '/'` to `activatedPath = ['dashboard']`
      - Icons come from `@mezzanine-ui/icons` based on each nav entry's `icon` field
    - Render `<Layout><Navigation>…</Navigation><Layout.Main>{children}</Layout.Main></Layout>`: `Navigation` is a direct child of `Layout`, which docks it and lets the document scroll
    - NEVER wrap them in an outer flex / `100vh` `div` — `Layout` stops filling the viewport and long pages cannot scroll
