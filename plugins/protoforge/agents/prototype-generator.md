@@ -132,8 +132,8 @@ html, body {
      - Derive `activatedPath` from `usePathname()` by splitting on `/` and filtering empties
      - Use `useRouter().push(href)` inside `onOptionClick` (or attach `href` directly to `NavigationOption`)
      - Icons come from `@mezzanine-ui/icons` based on each nav entry's `icon` field
-   - Render `<Layout><Layout.Main>{children}</Layout.Main></Layout>` alongside the navigation
-   - Place `<Navigation>` and `<Layout>` side-by-side inside a flex container so the sidebar stays left-docked
+   - Render `<Layout><Navigation>…</Navigation><Layout.Main>{children}</Layout.Main></Layout>`: `Navigation` is a direct child of `Layout`, which docks it and lets the document scroll
+   - NEVER wrap them in an outer flex / `100vh` `div` — `Layout` stops filling the viewport and long pages cannot scroll
 4. Confirm every `.tsx` that uses a date/time picker is reachable from this layout — otherwise `CalendarConfigProvider` is missing and pickers will error at runtime
 
 See `references/LAYOUT_TEMPLATE.md` for the concrete template.

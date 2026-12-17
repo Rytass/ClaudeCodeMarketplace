@@ -51,7 +51,7 @@ export default function AdminLayout({ children }: AdminLayoutProps): ReactNode {
 
   return (
     <CalendarConfigProvider methods={CalendarMethodsMoment}>
-      <div style={{ display: 'flex', height: '100vh', width: '100%' }}>
+      <Layout>
         <Navigation
           activatedPath={activatedPath}
           onOptionClick={(path) => {
@@ -73,10 +73,8 @@ export default function AdminLayout({ children }: AdminLayoutProps): ReactNode {
           <NavigationOption id="employees" title="員工管理" icon={UserIcon} href="/employees" />
         </Navigation>
 
-        <Layout>
-          <Layout.Main>{children}</Layout.Main>
-        </Layout>
-      </div>
+        <Layout.Main>{children}</Layout.Main>
+      </Layout>
     </CalendarConfigProvider>
   );
 }
@@ -169,6 +167,6 @@ import ContentHeader from '@mezzanine-ui/react/ContentHeader';
 - [ ] `'use client'` directive at top of `layout.tsx`
 - [ ] `CalendarConfigProvider` wraps everything (even if no pickers appear in the layout — child pages likely use them)
 - [ ] `Navigation` receives `activatedPath` derived from `usePathname()`
-- [ ] Flex container gives `Navigation` its docked position and leaves remaining space for `Layout.Main`
+- [ ] `Navigation` and `Layout.Main` are direct children of `Layout`, with no wrapper `div`: an outer flex / `100vh` container stops `Layout` from filling the viewport and clips long pages
 - [ ] Icons come from `@mezzanine-ui/icons`; categories never receive icons
 - [ ] No imports from deprecated Mezzanine-UI companion packages (the enforce hook will block them)
