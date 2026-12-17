@@ -91,7 +91,8 @@ app/(admin)/{route}/
 ```tsx
 'use client';
 
-import { useCallback, useMemo, useState, type Key } from 'react';
+import { useCallback, useMemo, useState, type Key, type ReactNode } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   Button,
   PageHeader,
@@ -111,6 +112,7 @@ import { contentStyle, pageStyle, sectionBodyStyle } from '@/utils/pageLayout';
 import type { Mock{Entity} } from '@/types';
 
 export default function {Entity}ListPage(): ReactNode {
+  const router = useRouter();
   const { items, create, update, remove } = useMock{Entity}();
 
   const [page, setPage] = useState<number>(1);
@@ -185,6 +187,8 @@ export default function {Entity}ListPage(): ReactNode {
               columns={columns}
               actions={{
                 render: (): TableActionItem<Mock{Entity}>[] => [
+                  // Only when the spec has a `view` action; the detail route takes the id as a query string
+                  { name: '檢視', onClick: (row) => router.push(`/{route}/detail?id=${encodeURIComponent(row.id)}`) },
                   { name: '編輯', onClick: (row) => handleEdit(row) },
                   { name: '刪除', variant: 'destructive-text-link', onClick: (row) => handleDelete(row) },
                 ],
@@ -229,10 +233,11 @@ import { FormFieldLayout } from '@mezzanine-ui/core/form';
 import type { Mock{Entity} } from '@/types';
 
 const categoryOptions = [
-  { id: 'raw', name: '原物料' },
-  { id: 'semi', name: '半成品' },
-  { id: 'finished', name: '成品' },
+  { id: '原物料', name: '原物料' },
+  { id: '半成品', name: '半成品' },
+  { id: '成品', name: '成品' },
 ];
+// Option `id` MUST equal the value the mock stores (see MOCK_DATA.md → Option ids = stored values).
 
 const {entity}FormSchema = yup.object({
   name: yup.string().required('請輸入名稱').max(100),
@@ -346,16 +351,43 @@ export function {Entity}FormModal({
 
 ### Orderable List Variant
 
-When `PageSpec.orderable` is `true`, enable `<Table>`'s native `draggable` (the table stays inside `Section`, as in the list template):
+When `PageSpec.orderable` is `true`, enable `<Table>`'s native `draggable` (the table stays inside `Section`, as in the list template). The order must live in the **store**, otherwise it is lost when the user leaves the page and comes back. For an orderable entity the hook gets one extra member, `reorder`, next to `create` / `update` / `remove`:
 
 ```tsx
+// in useMock{Entity}, for orderable entities only
+const reorder = useCallback((next: readonly Mock{Entity}[]): void => {
+  setItems(() => next);
+}, []);
+// ...and add `reorder` to the returned object and its declared return type
+```
+
+```tsx
+const { items, reorder } = useMock{Entity}();
+
+// `paginatedData` is the current page slice of `items` (see list template).
+const pageStart = (page - 1) * pageSize;
+
+const handleDragEnd = useCallback(
+  (next: readonly Mock{Entity}[]): void => {
+    // `next` is the re-ordered current page only: splice it back into the full list.
+    reorder([
+      ...items.slice(0, pageStart),
+      ...next,
+      ...items.slice(pageStart + next.length),
+    ]);
+  },
+  [items, pageStart, reorder],
+);
+
 <Table<Mock{Entity}>
   fullWidth
-  dataSource={orderedItems}
+  dataSource={paginatedData}
   columns={columns}
-  draggable={{ enabled: true, onDragEnd: (next) => setOrderedItems(next) }}
+  draggable={{ enabled: true, onDragEnd: handleDragEnd }}
 />
 ```
+
+Do not keep a separate `orderedItems` `useState` copy; `items` from the store is the single source of truth. Orderable pages should not combine drag with a filter (the slice would no longer map onto `items`).
 
 ---
 
@@ -366,18 +398,21 @@ When `PageSpec.orderable` is `true`, enable `<Table>`'s native `draggable` (the 
 ### File Structure
 
 ```
-app/(admin)/{route}/[id]/
-└── page.tsx
+app/(admin)/{route}/detail/
+└── page.tsx        # opened as /{route}/detail?id=<id>
 ```
+
+Why a query string and not `[id]`: prototypes use `output: 'export'`, and records created at runtime have ids that no build could pre-render (`generateStaticParams` only covers the seeded data, so a new record's detail page would 404). `/{route}/detail` is one static page; it reads `?id=` on the client and looks the record up in the shared store.
 
 ### Template
 
 ```tsx
 'use client';
 
-import { useMemo, useState, type Key } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { Suspense, useMemo, useState, type Key, type ReactNode } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import {
+  Button,
   PageHeader,
   Section,
   Tab,
@@ -389,22 +424,24 @@ import ContentHeader from '@mezzanine-ui/react/ContentHeader';
 import { useMock{Entity} } from '@/hooks/useMock{Entity}';
 // Import related entity hooks only when a tab uses relatedEntity:
 import { useMock{RelatedEntity} } from '@/hooks/useMock{RelatedEntity}';
-import { contentStyle, pageStyle } from '@/utils/pageLayout';
+import { contentStyle, pageStyle, sectionBodyStyle } from '@/utils/pageLayout';
 
-export default function {Entity}DetailPage(): JSX.Element {
-  const params = useParams();
+function {Entity}DetailContent(): ReactNode {
+  const searchParams = useSearchParams();
+  const id = searchParams.get('id');
   const router = useRouter();
   const { items } = useMock{Entity}();
   const item = useMemo(
-    () => items.find((i) => i.id === params.id),
-    [items, params.id],
+    () => (id === null ? undefined : items.find((i) => i.id === id)),
+    [items, id],
   );
 
-  // Only for tabs with relatedEntity:
+  // Only for tabs with relatedEntity. {relatedRefField} = the select field on the
+  // RELATED entity that points at this entity (e.g. `managerId` on Warehouse).
   const { items: relatedItems } = useMock{RelatedEntity}();
   const filteredRelated = useMemo(
-    () => relatedItems.filter((r) => r.{entityRef}Id === params.id),
-    [relatedItems, params.id],
+    () => relatedItems.filter((r) => r.{relatedRefField} === id),
+    [relatedItems, id],
   );
 
   const [activeTab, setActiveTab] = useState<Key>('tab-0');
@@ -414,8 +451,14 @@ export default function {Entity}DetailPage(): JSX.Element {
       <div style={pageStyle}>
         <div style={contentStyle}>
           <PageHeader>
-            <ContentHeader title="找不到資料" onBackClick={() => router.back()} />
+            <ContentHeader title="找不到資料" onBackClick={() => router.push('/{route}')} />
           </PageHeader>
+          <Section>
+            <div style={sectionBodyStyle}>
+              <Typography variant="body">找不到這筆資料，可能已被刪除或網址不正確。</Typography>
+              <Button onClick={() => router.push('/{route}')}>返回列表</Button>
+            </div>
+          </Section>
         </div>
       </div>
     );
@@ -427,7 +470,7 @@ export default function {Entity}DetailPage(): JSX.Element {
         <PageHeader>
           <ContentHeader
             title={`${item.name} 詳情`}
-            onBackClick={() => router.back()}
+            onBackClick={() => router.push('/{route}')}
           />
         </PageHeader>
 
@@ -458,6 +501,15 @@ export default function {Entity}DetailPage(): JSX.Element {
         </Section>
       </div>
     </div>
+  );
+}
+
+// `useSearchParams` needs a Suspense boundary for static export.
+export default function {Entity}DetailPage(): ReactNode {
+  return (
+    <Suspense fallback={null}>
+      <{Entity}DetailContent />
+    </Suspense>
   );
 }
 ```
@@ -514,7 +566,8 @@ export default function Create{Entity}Page(): ReactNode {
   });
 
   const handleFormSubmit = useCallback((data: {Entity}FormData): void => {
-    create(data);
+    // Fields the form does not collect still need defaults, or the list shows empty cells
+    create({ ...data, /* status: '啟用', code: faker.string.alphanumeric(8).toUpperCase(), ... */ });
     router.push('/{route}');
   }, [create, router]);
 

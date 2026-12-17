@@ -161,9 +161,10 @@ Follow the pattern in `references/MOCK_DATA.md`:
 - Use `faker.seed(hashCode('{EntityName}'))` for deterministic data (see `references/MOCK_DATA.md` → "Deterministic Seed")
 - Choose faker methods based on field semantic meaning (see `references/MOCK_DATA.md` → "Contextual Faker Selection")
 - Generate 50 items for main entities, 5-10 for reference entities
-- Provide `useState`-based CRUD operations (create, update, remove)
-- Export both the hook function and `initialData` constant (for cross-entity references)
-- For `select`/`multiselect` fields with `relatedEntity`, import the referenced entity's `initialData` and use `faker.helpers.arrayElement()` to pick real IDs
+- Call `faker.setDefaultRefDate('2026-01-01T00:00:00.000Z')` right after seeding, so dates do not drift between build time and the browser (hydration errors)
+- Keep the list in a **module-level store** read with `useSyncExternalStore` (not `useState`), so every page shares the same data; CRUD operations are create, update, remove (plus `reorder` for orderable entities)
+- Export both the hook function and the `mock{EntityName}Data` constant (for cross-entity references)
+- For `select`/`multiselect` fields with `relatedEntity`, import the referenced entity's `mock{EntityName}Data` and use `faker.helpers.arrayElement()` to pick real IDs
 
 Generate `src/hooks/index.ts` re-exporting all hooks.
 
@@ -180,6 +181,7 @@ For each page in `projectSpec.pages`, generate the page files following the patt
    - Optional `<Tab>` (direct child of `.content`) above the `Section` when the entity has status-based tabs
    - Optional filter row (see `PAGE_PATTERNS.md`)
    - Column definitions using `references/COMPONENT_MAPPING.md` rules
+   - When the page's `actions` include `view`, a `{ name: '檢視', onClick: (row) => router.push(`/{route}/detail?id=${row.id}`) }` row action
    - `<Section>` containing `<Table>` from `@mezzanine-ui/react` with native `actions={{ render }}` and (when orderable) `draggable={{ enabled, onDragEnd }}` props, followed by `<Pagination>` with a gap in between (`sectionBodyStyle`)
 2. Create `_components/{Entity}FormModal.tsx`:
    - `<Modal>` + `<ModalHeader>` + `<form onSubmit={handleSubmit(...)}>`
@@ -188,15 +190,17 @@ For each page in `projectSpec.pages`, generate the page files following the patt
    - `useEffect` to `reset(...)` on `defaultValues` / open change
    - `<ModalFooter confirmButtonProps={{ type: 'submit', loading }} cancelButtonProps={{ disabled: loading }} />`
 
-**For `detail` pages** (`app/(admin)/{route}/[id]/page.tsx`):
+**For `detail` pages** (`app/(admin)/{route}/detail/page.tsx`, opened as `/{route}/detail?id=…`):
+- Static export cannot pre-render ids that are created at runtime, so do **not** use a `[id]` dynamic route or `generateStaticParams`. A `'use client'` page reads the id with `useSearchParams()` and is wrapped in `<Suspense>`
 - `<PageHeader>` + `<ContentHeader title onBackClick>` header
-- Use `useParams` to get the entity ID, find the item from mock data
+- Find the item in the hook's `items` by that id; when missing (or no `id` given) show a clear "找不到資料" message and a button back to the list
 - Render fields in a two-column grid using `<Typography>`, inside `<Section>`
 - Multi-tab layouts: use `<Tab activeKey onChange>` with `<TabItem key>` then conditionally render each tab body (field grid or related `<Table>`)
 
 **For `form` pages** (`app/(admin)/{route}/create/page.tsx`):
 - `<PageHeader>` + `<ContentHeader title>`
 - `<form onSubmit={handleSubmit(onSubmit)}>` inside `<Section>` with `FormField` + primitives (yup schema as in the modal)
+- Fields the form does not collect get a default value in the `create(...)` call
 - Bottom action row: `<Button variant="base-secondary" onClick={() => router.back()}>取消</Button>` + `<Button type="submit">儲存</Button>`
 
 **For `dashboard` pages** (`app/(admin)/page.tsx`):
