@@ -102,9 +102,15 @@ Create `page.module.scss` with the page layout — see [PAGE_TEMPLATE.md](./PAGE
 .page {
   display: flex;
   flex-direction: column;
-  min-height: 100%;
+  // Standard shell (Navigation and Layout.Main side by side in Layout): on a short page the
+  // PageFooter sits at the bottom of the viewport.
+  // Fixed bar above the page (above Layout, or inside Layout.Main): use calc(100dvh - <bar height>).
+  // Only when the DIRECT parent of .page has a fixed height: replace min-height with height: 100%;
+  // .content scrolls (overflow-y: auto) and PageFooter stays pinned at the bottom.
+  // Layout or body locked to the viewport with Layout.Main scrolling inside: keep 100dvh.
+  // Not min-height: 100%: Layout.Main has no fixed height, so the percentage does not resolve.
+  min-height: 100dvh;
   width: 100%;
-  height: 100%;
 }
 
 .content {

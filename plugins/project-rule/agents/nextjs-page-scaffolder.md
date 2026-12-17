@@ -32,6 +32,8 @@ You are a frontend page scaffolding agent. Automatically create complete Next.js
 
 If no existing page is found, follow the templates in `scaffolding-nextjs-page` skill.
 
+Also read the shell layout and its SCSS: is there a fixed bar above the page, and does the direct parent of `.page` have a fixed height? This decides the `.page` height in Step 5.
+
 ### Step 1: Create Fragment
 
 Create `src/graphql/fragments/{domain}/{entity}-fields.fragment.graphql`:
@@ -82,6 +84,7 @@ If `pnpm codegen` is unavailable, try `npx graphql-codegen`.
 **page.module.scss**:
 
 - **Never** add horizontal padding to the page root or to a wrapper that holds only the `Section` — the content ends up indented one level deeper than the `PageHeader` title
+- Pick the `.page` height from the shell read in Prerequisite B; the cases are in the comments of PAGE_TEMPLATE.md's SCSS
 - Follow project's existing SCSS conventions
 - Use Mezzanine CSS variables (`--mzn-spacing-*`), not hardcoded px
 
