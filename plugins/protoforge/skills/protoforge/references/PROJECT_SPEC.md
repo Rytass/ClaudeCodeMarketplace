@@ -124,7 +124,8 @@ interface NavItem {
   ],
   "pages": [
     { "name": "商品管理", "route": "products", "type": "list", "entityRef": "Product", "actions": ["create", "edit", "delete"] },
-    { "name": "倉庫管理", "route": "warehouses", "type": "list", "entityRef": "Warehouse", "actions": ["create", "edit", "view"] }
+    { "name": "倉庫管理", "route": "warehouses", "type": "list", "entityRef": "Warehouse", "actions": ["create", "edit", "view"] },
+    { "name": "倉庫詳情", "route": "warehouses", "type": "detail", "entityRef": "Warehouse", "actions": ["edit"], "tabs": [{ "label": "基本資訊", "fields": ["name", "location", "capacity"] }] }
   ],
   "navigation": [
     {
@@ -145,5 +146,5 @@ interface NavItem {
 2. **Field inference**: Extract attributes mentioned for each entity; infer types from context (dates, amounts, statuses)
 3. **Page planning**: Each entity typically gets a list page; entities with complex details get a detail page
 4. **Navigation grouping**: Group related entities under a common parent (e.g., "主資料", "營運管理", "系統設定")
-5. **Action inference**: CRUD is default for list pages; read-only entities get only "view"
+5. **Action inference**: CRUD is default for list pages; read-only entities get only "view". A list page with "view" **must** have a `detail` page with the same `route`
 6. **Always include an `id` field** (type: string) for every entity, even if not shown in table/form — it's needed for mock data keying

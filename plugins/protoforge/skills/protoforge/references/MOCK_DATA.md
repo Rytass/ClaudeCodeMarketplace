@@ -1,6 +1,6 @@
 # Mock Data Generation Strategy
 
-Generated prototypes use `@faker-js/faker` with `zh_TW` locale to produce realistic Traditional Chinese mock data, and `useState`-based hooks for full CRUD interactivity.
+Generated prototypes use `@faker-js/faker` with `zh_TW` locale to produce realistic Traditional Chinese mock data, and module-store hooks (`useSyncExternalStore`) for full CRUD interactivity shared across pages.
 
 ## Package Dependency
 
@@ -26,16 +26,18 @@ function hashCode(str: string): number {
 }
 ```
 
-Call `faker.seed(hashCode('{EntityName}'))` **once** before generating `initialData`, so each entity has consistent but distinct data.
+Call `faker.seed(hashCode('{EntityName}'))` **once** before generating `mock{Entity}Data`, so each entity has consistent but distinct data.
 
-## Hook Pattern
+## Hook Pattern (module-level store)
 
-Each entity generates a `useMock{Entity}` hook:
+Each entity generates one `useMock{Entity}` hook file. The data lives in a **module-level store** read through `useSyncExternalStore`, so every page of the same browser tab sees the same list: records created on `/create` or in a modal show up in the list and the detail page, and edits and deletes are reflected everywhere. A full reload returns to the seeded data.
+
+Do **not** keep the list in `useState` — each page would hold its own copy and the detail page could never see a record created elsewhere.
 
 ```tsx
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
 import { faker } from '@faker-js/faker/locale/zh_TW';
 import type { Mock{Entity} } from '@/types';
 
@@ -48,6 +50,7 @@ function hashCode(str: string): number {
 }
 
 faker.seed(hashCode('{Entity}'));
+faker.setDefaultRefDate('2026-01-01T00:00:00.000Z');
 
 function createMock{Entity}(): Mock{Entity} {
   return {
@@ -56,18 +59,38 @@ function createMock{Entity}(): Mock{Entity} {
   };
 }
 
-const initialData: readonly Mock{Entity}[] = Array.from(
+export const mock{Entity}Data: readonly Mock{Entity}[] = Array.from(
   { length: 50 },
   createMock{Entity},
 );
 
+// Module-level store: shared by every page in the tab; reload resets it.
+let store: readonly Mock{Entity}[] = mock{Entity}Data;
+const listeners = new Set<() => void>();
+
+function setItems(
+  updater: (prev: readonly Mock{Entity}[]) => readonly Mock{Entity}[],
+): void {
+  store = updater(store);
+  listeners.forEach((notify) => notify());
+}
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
 export function useMock{Entity}(): {
-  items: readonly Mock{Entity}[];
-  create: (values: Omit<Mock{Entity}, 'id'>) => void;
-  update: (id: string, values: Partial<Mock{Entity}>) => void;
-  remove: (id: string) => void;
+  readonly items: readonly Mock{Entity}[];
+  readonly create: (values: Omit<Mock{Entity}, 'id'>) => void;
+  readonly update: (id: string, values: Partial<Mock{Entity}>) => void;
+  readonly remove: (id: string) => void;
 } {
-  const [items, setItems] = useState<readonly Mock{Entity}[]>(initialData);
+  // Third argument = server snapshot: always the seeded data, so the static
+  // export / SSR output and the first client render match (no hydration mismatch).
+  const items = useSyncExternalStore(subscribe, () => store, () => mock{Entity}Data);
 
   const create = useCallback((values: Omit<Mock{Entity}, 'id'>): void => {
     const newItem: Mock{Entity} = { ...values, id: faker.string.uuid() };
@@ -87,6 +110,13 @@ export function useMock{Entity}(): {
   return { items, create, update, remove } as const;
 }
 ```
+
+Rules:
+
+- `faker.setDefaultRefDate(...)` with a **fixed** ISO date goes right after `faker.seed(...)`. Without it `faker.date.past()` / `recent()` are relative to "now", so the dates baked in at build time differ from the browser's and cause hydration errors days later.
+- The store is only ever replaced with a new array (immutable updates); `getSnapshot` must return the same reference until the data changes.
+- Fields the create form does not collect (a status, a code, a related id…) still need a **default value**: the page's create handler fills them (`create({ ...values, status: '啟用', code: faker.string.alphanumeric(8).toUpperCase() })`), so no row shows empty cells.
+- `/create` pages and modals both call the same hook, so a record created on one is visible on the list and detail pages.
 
 ## Field Type → Faker Mapping
 
@@ -116,10 +146,10 @@ export function useMock{Entity}(): {
 
 ## Type Definition Pattern
 
-Each entity generates a TypeScript type in `src/types/index.ts`:
+Each entity generates a TypeScript type in `src/types/index.ts`. Declare it with `type`, **not** `interface`: `Table` and `downloadCSV` constrain their row type to `Record<string, unknown>`, and an `interface` has no implicit index signature, so it fails type checking.
 
 ```typescript
-export interface Mock{Entity} {
+export type Mock{Entity} = {
   readonly id: string;
   readonly name: string;
   readonly category: string;
@@ -127,7 +157,7 @@ export interface Mock{Entity} {
   readonly isActive: boolean;
   readonly createdAt: string;
   // ... all fields from EntitySpec
-}
+};
 ```
 
 ## Contextual Faker Selection
@@ -159,16 +189,17 @@ Generate hooks for **reference/leaf entities first**, then entities that depend 
 
 ### Cross-Reference Pattern
 
+Reference data is the other hook file's exported `mock{Entity}Data` constant:
+
 ```tsx
-// src/hooks/useMockOrder.ts
+// src/hooks/useMockOrder.ts (top of file)
 'use client';
 
-import { useState, useCallback } from 'react';
 import { faker } from '@faker-js/faker/locale/zh_TW';
-import { mockProductData } from './useMockProduct';  // Import reference data
+import { mockProductData } from './useMockProduct'; // Import reference data
 import type { MockOrder } from '@/types';
 
-// ... hashCode + seed ...
+// ... hashCode + seed + setDefaultRefDate ...
 
 function createMockOrder(): MockOrder {
   return {
@@ -181,24 +212,13 @@ function createMockOrder(): MockOrder {
 }
 ```
 
-### Exporting Reference Data
+Each module seeds immediately before generating, so import order does not change the data.
 
-Each hook should export its `initialData` for cross-referencing:
+### Option ids = stored values
 
-```tsx
-// In useMockProduct.ts
-export const mockProductData: readonly MockProduct[] = Array.from(
-  { length: 50 },
-  createMockProduct,
-);
+A `select` / `enum` field's option `id` must be **exactly the value the mock stores** and the table cell shows, e.g. options `{ id: '原物料', name: '原物料' }` with mock `faker.helpers.arrayElement(['原物料', '半成品', '成品'])`. If they differ, the edit modal cannot pre-select the current value and the list shows raw codes. For a reference `select`, the option id is the referenced entity's `id` and the column renders that entity's name; build the options from the related hook's `items` (e.g. `useMockEmployee().items`), not the seed constant, so newly created records are selectable.
 
-export function useMockProduct() {
-  const [items, setItems] = useState<readonly MockProduct[]>(mockProductData);
-  // ...
-}
-```
-
-This way, `mockProductData` is a stable, importable constant that other hooks can reference.
+Dates are formatted in local time: build in the same time zone the prototype is viewed in (e.g. `TZ=Asia/Taipei` in a UTC container or CI), otherwise statically exported dates can differ by a day and cause a hydration error.
 
 ## Initial Data Count
 

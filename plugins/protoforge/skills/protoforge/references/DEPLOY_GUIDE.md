@@ -77,7 +77,7 @@ Before deploying, verify:
 1. `npm run build` succeeds without errors
 2. `out/` directory exists and contains HTML files
 3. No environment variables are required (all data is mock)
-4. No API calls in the code (all mock data via useState hooks)
+4. No API calls in the code (all mock data via the `useMock{Entity}` store hooks)
 
 ## Generated README Section
 

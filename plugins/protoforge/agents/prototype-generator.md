@@ -21,11 +21,12 @@ You will receive:
 - **Mezzanine-UI only**: Use `@mezzanine-ui/react` primitives — no raw HTML elements (`<input>`, `<button>`, `<table>`), no third-party UI libraries, and **do not** add any deprecated Mezzanine-UI companion packages (the enforce hook will reject them)
 - **Component usage**: Follow the `plugin:mezzanine-ui:using-mezzanine-ui-react` skill for component APIs (`Navigation`, `Layout`, `Table`, `Tab`, `FormField`, `Input`, `Select`, `DatePicker`, `PageHeader`, etc.)
 - **Form binding**: Compose `<form>` + `FormField` + Mezzanine primitives with manual `register()` binding (or `useController` for `Select` / `DatePicker` / `AutoComplete` / `Upload`). Validate with `yup` via `@hookform/resolvers/yup`. Reference canonical pattern: `plugin:project-rule:scaffolding-nextjs-page` → `FORM_MODAL_TEMPLATE.md`
-- **Mock data only**: Use `@faker-js/faker` (zh_TW locale) + `useState` hooks for data — no fetch, axios, or Apollo
+- **Mock data only**: Use `@faker-js/faker` (zh_TW locale) + module-level store hooks (`useSyncExternalStore`, see `references/MOCK_DATA.md`) for data — no fetch, axios, or Apollo
 - **Static export**: `next.config.js` must use `output: 'export'`
 - **'use client'**: Every page and component file must start with `'use client'`
 - **TypeScript strict**: No `any` type, explicit return types on all functions
-- **Mezzanine spacing**: Use `var(--mzn-spacing-*)` CSS variables, never hardcoded pixels
+- **Mezzanine spacing**: Use the semantic `var(--mzn-spacing-gap-*)` / `var(--mzn-spacing-padding-*)` CSS variables (never numeric `--mzn-spacing-N`, which are undefined), never hardcoded pixels
+- **Page layout**: Every page follows the skeleton in `references/PAGE_PATTERNS.md` → Page Skeleton (`.page` > `.content` > `PageHeader` + `Section`; no wrapper that pads only the `Section`; `Table` / forms inside `Section`; `PageFooter` outside `.content`). The project's own page-spacing rules win if they exist
 - **Calendar provider**: If any date/time component appears anywhere in the prototype, the root layout MUST wrap children with `<CalendarConfigProvider methods={CalendarMethodsMoment}>` — otherwise pickers throw `Cannot find values in your context`
 
 ## Reference Files
@@ -91,6 +92,7 @@ Execute the following 6 steps in order.
    - `src/app/(admin)/`
    - `src/hooks/`
    - `src/types/`
+   - `src/utils/` (with `pageLayout.ts` from `references/PAGE_PATTERNS.md` → Page Skeleton)
 
 ### Step 2: Create Layout and Theme
 
@@ -101,12 +103,12 @@ Execute the following 6 steps in order.
 @use '~@mezzanine-ui/core' as mzn-core;
 
 :root {
-  @include mzn-system.palette-variables(light);
+  @include mzn-system.colors(light);
   @include mzn-system.common-variables(default);
 }
 
 [data-theme='dark'] {
-  @include mzn-system.palette-variables(dark);
+  @include mzn-system.colors(dark);
 }
 
 @include mzn-core.styles();
@@ -125,22 +127,24 @@ html, body {
 2. Generate `src/app/layout.tsx` — Root layout with `<html>`, `<body>`, globals.scss import
 3. Generate `src/app/(admin)/layout.tsx` — directly compose primitives (no extra shell component):
    - Mark `'use client'`
-   - Wrap the entire tree in `<CalendarConfigProvider methods={CalendarMethodsMoment}>` (imported from `@mezzanine-ui/react` + `@mezzanine-ui/core/calendar`)
+   - Wrap the entire tree in `<CalendarConfigProvider methods={CalendarMethodsMoment}>` (`CalendarConfigProvider` from `@mezzanine-ui/react`; `CalendarMethodsMoment` is the default export of `@mezzanine-ui/core/calendarMethodsMoment`)
    - Render `<Navigation>` with `NavigationHeader`, `NavigationOptionCategory` / `NavigationOption` built from `projectSpec.navigation`
      - Derive `activatedPath` from `usePathname()` by splitting on `/` and filtering empties
-     - Use `useRouter().push(href)` inside `onOptionClick` (or attach `href` directly to `NavigationOption`)
+     - Attach `href` to every `NavigationOption` and pass `optionsAnchorComponent={Link}` (`next/link`); do NOT use `onOptionClick` + `router.push` (Navigation fires it on mount and redirects)
+     - The home option uses `id="dashboard"`; map `pathname === '/'` to `activatedPath = ['dashboard']`
      - Icons come from `@mezzanine-ui/icons` based on each nav entry's `icon` field
-   - Render `<Layout><Layout.Main>{children}</Layout.Main></Layout>` alongside the navigation
-   - Place `<Navigation>` and `<Layout>` side-by-side inside a flex container so the sidebar stays left-docked
+   - Render `<Layout><Navigation>…</Navigation><Layout.Main>{children}</Layout.Main></Layout>`: `Navigation` is a direct child of `Layout`, which docks it and lets the document scroll
+   - NEVER wrap them in an outer flex / `100vh` `div` — `Layout` stops filling the viewport and long pages cannot scroll
 4. Confirm every `.tsx` that uses a date/time picker is reachable from this layout — otherwise `CalendarConfigProvider` is missing and pickers will error at runtime
 
 See `references/LAYOUT_TEMPLATE.md` for the concrete template.
 
 ### Step 3: Generate Type Definitions
 
-Generate `src/types/index.ts` with TypeScript interfaces for every entity in `projectSpec.entities`.
+Generate `src/types/index.ts` with a TypeScript object type for every entity in `projectSpec.entities`.
 
-Each interface:
+Each type:
+- Declared as `export type Mock{EntityName} = { … };` — **never `interface`** (an interface has no implicit index signature, so it fails the `Record<string, unknown>` constraint of `Table` and `downloadCSV`)
 - Name: `Mock{EntityName}`
 - All fields with appropriate TypeScript types
 - `readonly` modifier on all fields
@@ -157,9 +161,10 @@ Follow the pattern in `references/MOCK_DATA.md`:
 - Use `faker.seed(hashCode('{EntityName}'))` for deterministic data (see `references/MOCK_DATA.md` → "Deterministic Seed")
 - Choose faker methods based on field semantic meaning (see `references/MOCK_DATA.md` → "Contextual Faker Selection")
 - Generate 50 items for main entities, 5-10 for reference entities
-- Provide `useState`-based CRUD operations (create, update, remove)
-- Export both the hook function and `initialData` constant (for cross-entity references)
-- For `select`/`multiselect` fields with `relatedEntity`, import the referenced entity's `initialData` and use `faker.helpers.arrayElement()` to pick real IDs
+- Call `faker.setDefaultRefDate('2026-01-01T00:00:00.000Z')` right after seeding, so dates do not drift between build time and the browser (hydration errors)
+- Keep the list in a **module-level store** read with `useSyncExternalStore` (not `useState`), so every page shares the same data; CRUD operations are create, update, remove (plus `reorder` for orderable entities)
+- Export both the hook function and the `mock{EntityName}Data` constant (for cross-entity references)
+- For `select`/`multiselect` fields with `relatedEntity`, import the referenced entity's `mock{EntityName}Data` and use `faker.helpers.arrayElement()` to pick real IDs
 
 Generate `src/hooks/index.ts` re-exporting all hooks.
 
@@ -173,10 +178,11 @@ For each page in `projectSpec.pages`, generate the page files following the patt
    - Pagination state (`useState<number>(1)`)
    - Modal state for create/edit
    - Page header rendered via `<PageHeader><ContentHeader title="..." onBackClick?>{actionButtons}</ContentHeader></PageHeader>` (import `ContentHeader` from `@mezzanine-ui/react/ContentHeader`)
-   - Optional `<Tab>` above the table when the entity has status-based tabs
+   - Optional `<Tab>` (direct child of `.content`) above the `Section` when the entity has status-based tabs
    - Optional filter row (see `PAGE_PATTERNS.md`)
    - Column definitions using `references/COMPONENT_MAPPING.md` rules
-   - `<Table>` from `@mezzanine-ui/react` with native `actions`, `pagination`, and (when orderable) `draggable` props
+   - When the page's `actions` include `view`, a `{ name: '檢視', onClick: (row) => router.push(`/{route}/detail?id=${encodeURIComponent(row.id)}`) }` row action. If the spec has no `detail` page with the same `route`, generate one with a single 基本資訊 tab listing all fields, so the link never 404s
+   - `<Section>` containing `<Table>` from `@mezzanine-ui/react` with native `actions={{ render }}` and (when orderable) `draggable={{ enabled, onDragEnd }}` props, followed by `<Pagination>` with a gap in between (`sectionBodyStyle`)
 2. Create `_components/{Entity}FormModal.tsx`:
    - `<Modal>` + `<ModalHeader>` + `<form onSubmit={handleSubmit(...)}>`
    - Yup schema (`{entity}FormSchema`) + `useForm({ resolver: yupResolver(...) })`
@@ -184,15 +190,17 @@ For each page in `projectSpec.pages`, generate the page files following the patt
    - `useEffect` to `reset(...)` on `defaultValues` / open change
    - `<ModalFooter confirmButtonProps={{ type: 'submit', loading }} cancelButtonProps={{ disabled: loading }} />`
 
-**For `detail` pages** (`app/(admin)/{route}/[id]/page.tsx`):
+**For `detail` pages** (`app/(admin)/{route}/detail/page.tsx`, opened as `/{route}/detail?id=…`):
+- Static export cannot pre-render ids that are created at runtime, so do **not** use a `[id]` dynamic route or `generateStaticParams`. A `'use client'` page reads the id with `useSearchParams()` and is wrapped in `<Suspense>`
 - `<PageHeader>` + `<ContentHeader title onBackClick>` header
-- Use `useParams` to get the entity ID, find the item from mock data
-- Render fields in a two-column grid using `<Typography>`
+- Find the item in the hook's `items` by that id; when missing (or no `id` given) show a clear "找不到資料" message and a button back to the list
+- Render fields in a two-column grid using `<Typography>`, inside `<Section>`
 - Multi-tab layouts: use `<Tab activeKey onChange>` with `<TabItem key>` then conditionally render each tab body (field grid or related `<Table>`)
 
 **For `form` pages** (`app/(admin)/{route}/create/page.tsx`):
 - `<PageHeader>` + `<ContentHeader title>`
-- `<form onSubmit={handleSubmit(onSubmit)}>` with `FormField` + primitives (yup schema as in the modal)
+- `<form onSubmit={handleSubmit(onSubmit)}>` inside `<Section>` with `FormField` + primitives (yup schema as in the modal)
+- Fields the form does not collect get a default value in the `create(...)` call
 - Bottom action row: `<Button variant="base-secondary" onClick={() => router.back()}>取消</Button>` + `<Button type="submit">儲存</Button>`
 
 **For `dashboard` pages** (`app/(admin)/page.tsx`):
@@ -238,10 +246,10 @@ After completing each step, report progress:
 - Every `.tsx` file must start with `'use client'`
 - Do NOT create `app/api/` routes or server-side data fetching
 - Do NOT use `fetch()`, `axios`, or any HTTP client
-- Do NOT hardcode pixel values — use `var(--mzn-spacing-*)` or mezzanine-ui component props
+- Do NOT hardcode pixel values — use `var(--mzn-spacing-gap-*)` / `var(--mzn-spacing-padding-*)` or mezzanine-ui component props
 - Do NOT add any deprecated Mezzanine-UI companion packages (admin-components wrappers, react-hook-form field packs, etc.); compose primitives from `@mezzanine-ui/react` directly
 - All entity data types must have `id: string` field
-- `<Table>` columns require a `key` string; map entity `id` to `rowKey` using `getRowKey={(row) => row.id}` (see `plugin:mezzanine-ui:using-mezzanine-ui-react` → `components/Table.md`)
+- `<Table>` columns require a `key` string; rows are keyed by their `id` automatically — there is no `getRowKey` / `rowKey` prop (see `plugin:mezzanine-ui:using-mezzanine-ui-react` → `components/Table.md`)
 - Use `useMemo` for column definitions and derived data
 - Use `useCallback` for event handlers passed as props
 - Select option objects use Mezzanine's `{ id: string; name: string }` shape (`Select` / `AutoComplete`); radio / checkbox groups use the component's native option format — consult the using-mezzanine-ui-react component docs before assuming

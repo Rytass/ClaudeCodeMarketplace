@@ -146,8 +146,8 @@ warehouse-admin/
     │       │       └── WarehouseFormModal.tsx
     │       └── employees/
     │           ├── page.tsx                      # Employee list page
-    │           ├── [id]/
-    │           │   └── page.tsx                  # Employee detail (with tabs)
+    │           ├── detail/
+    │           │   └── page.tsx                  # Employee detail (with tabs), opened as /employees/detail?id=…
     │           └── _components/
     │               └── EmployeeFormModal.tsx
     ├── hooks/
@@ -158,7 +158,8 @@ warehouse-admin/
     ├── types/
     │   └── index.ts
     └── utils/
-        └── downloadCSV.ts                        # CSV export utility
+        ├── downloadCSV.ts                        # CSV export utility
+        └── pageLayout.ts                         # Page skeleton style objects
 ```
 
 ### Entity Generation Order (topological sort)
@@ -176,7 +177,7 @@ warehouse-admin/
 ```tsx
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
 import { faker } from '@faker-js/faker/locale/zh_TW';
 import type { MockEmployee } from '@/types';
 
@@ -189,6 +190,7 @@ function hashCode(str: string): number {
 }
 
 faker.seed(hashCode('Employee'));
+faker.setDefaultRefDate('2026-01-01T00:00:00.000Z');
 
 const positionOptions = ['倉管', '主管', '司機'] as const;
 const skillOptions = ['堆高機', '理貨', '揀貨', '包裝'] as const;
@@ -211,13 +213,32 @@ export const mockEmployeeData: readonly MockEmployee[] = Array.from(
   createMockEmployee,
 );
 
+// Module-level store: shared by every page in the tab; a reload resets it.
+let store: readonly MockEmployee[] = mockEmployeeData;
+const listeners = new Set<() => void>();
+
+function setItems(
+  updater: (prev: readonly MockEmployee[]) => readonly MockEmployee[],
+): void {
+  store = updater(store);
+  listeners.forEach((notify) => notify());
+}
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
 export function useMockEmployee(): {
   readonly items: readonly MockEmployee[];
   readonly create: (values: Omit<MockEmployee, 'id'>) => void;
   readonly update: (id: string, values: Partial<MockEmployee>) => void;
   readonly remove: (id: string) => void;
 } {
-  const [items, setItems] = useState<readonly MockEmployee[]>(mockEmployeeData);
+  // Server snapshot = seeded data, so static export and first client render match.
+  const items = useSyncExternalStore(subscribe, () => store, () => mockEmployeeData);
 
   const create = useCallback((values: Omit<MockEmployee, 'id'>): void => {
     const newItem: MockEmployee = { ...values, id: faker.string.uuid() };
@@ -243,7 +264,7 @@ export function useMockEmployee(): {
 ```tsx
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
 import { faker } from '@faker-js/faker/locale/zh_TW';
 import { mockEmployeeData } from './useMockEmployee'; // Cross-entity reference
 import type { MockWarehouse } from '@/types';
@@ -257,6 +278,7 @@ function hashCode(str: string): number {
 }
 
 faker.seed(hashCode('Warehouse'));
+faker.setDefaultRefDate('2026-01-01T00:00:00.000Z');
 
 function createMockWarehouse(): MockWarehouse {
   return {
@@ -274,7 +296,7 @@ export const mockWarehouseData: readonly MockWarehouse[] = Array.from(
   createMockWarehouse,
 );
 
-// ... useMockWarehouse hook (same pattern) ...
+// ... module-level store + useMockWarehouse hook (same pattern as useMockEmployee) ...
 ```
 
 ### `src/app/(admin)/products/page.tsx` (list page with export)
@@ -282,25 +304,28 @@ export const mockWarehouseData: readonly MockWarehouse[] = Array.from(
 ```tsx
 'use client';
 
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, type ReactNode } from 'react';
 import {
   Button,
   Icon,
   PageHeader,
+  Pagination,
+  Section,
   Table,
   Tag,
   Typography,
 } from '@mezzanine-ui/react';
-import type { TableColumn } from '@mezzanine-ui/react';
+import type { TableActionItem, TableColumn } from '@mezzanine-ui/react';
 import ContentHeader from '@mezzanine-ui/react/ContentHeader';
 import { DownloadIcon } from '@mezzanine-ui/icons';
 import { format } from 'date-fns';
 import { useMockProduct } from '@/hooks/useMockProduct';
 import { downloadCSV } from '@/utils/downloadCSV';
+import { contentStyle, pageStyle, sectionBodyStyle } from '@/utils/pageLayout';
 import { ProductFormModal } from './_components/ProductFormModal';
 import type { MockProduct } from '@/types';
 
-export default function ProductListPage(): JSX.Element {
+export default function ProductListPage(): ReactNode {
   const { items, create, update, remove } = useMockProduct();
   const [page, setPage] = useState<number>(1);
   const pageSize = 10;
@@ -320,7 +345,7 @@ export default function ProductListPage(): JSX.Element {
     { key: 'sku', title: 'SKU', dataIndex: 'sku', width: 150 },
     {
       key: 'category', title: '分類', width: 100,
-      render: (source) => <Tag>{source.category}</Tag>,
+      render: (source) => <Tag label={source.category} />,
     },
     {
       key: 'price', title: '單價', width: 120, align: 'end',
@@ -330,12 +355,12 @@ export default function ProductListPage(): JSX.Element {
       key: 'image', title: '商品圖片', width: 80,
       render: (source) =>
         source.image
-          ? <img src={source.image} alt="" style={{ width: 48, height: 48, objectFit: 'cover', borderRadius: 'var(--mzn-spacing-1)' }} />
+          ? <img src={source.image} alt="" style={{ width: 48, height: 48, objectFit: 'cover', borderRadius: 'var(--mzn-radius-base)' }} />
           : <Typography color="text-neutral-light">—</Typography>,
     },
     {
       key: 'isActive', title: '啟用狀態', width: 100,
-      render: (source) => <Tag>{source.isActive ? '啟用' : '停用'}</Tag>,
+      render: (source) => <Tag label={source.isActive ? '啟用' : '停用'} />,
     },
     {
       key: 'createdAt', title: '建立日期', width: 150,
@@ -357,38 +382,43 @@ export default function ProductListPage(): JSX.Element {
   );
 
   return (
-    <div style={{ padding: 'var(--mzn-spacing-6)' }}>
-      <PageHeader>
-        <ContentHeader title="商品管理">
-          <Button
-            variant="base-secondary"
-            prefix={<Icon icon={DownloadIcon} />}
-            onClick={() => downloadCSV(items, exportColumns, 'products')}
-          >
-            匯出 CSV
-          </Button>
-          <Button onClick={handleCreate}>新增商品</Button>
-        </ContentHeader>
-      </PageHeader>
+    <div style={pageStyle}>
+      <div style={contentStyle}>
+        <PageHeader>
+          <ContentHeader title="商品管理">
+            <Button
+              variant="base-secondary"
+              icon={DownloadIcon}
+              onClick={() => downloadCSV(items, exportColumns, 'products')}
+            >
+              匯出 CSV
+            </Button>
+            <Button onClick={handleCreate}>新增商品</Button>
+          </ContentHeader>
+        </PageHeader>
 
-      <Table<MockProduct>
-        fullWidth
-        dataSource={paginatedData}
-        columns={columns}
-        getRowKey={(row) => row.id}
-        actions={{
-          items: (source) => [
-            { key: 'edit', text: '編輯', onClick: () => handleEdit(source) },
-            { key: 'delete', text: '刪除', danger: true, onClick: () => handleDelete(source) },
-          ],
-        }}
-        pagination={{
-          total: items.length,
-          current: page,
-          onChange: setPage,
-          pageSize,
-        }}
-      />
+        <Section>
+          <div style={sectionBodyStyle}>
+            <Table<MockProduct>
+              fullWidth
+              dataSource={paginatedData}
+              columns={columns}
+              actions={{
+                render: (): TableActionItem<MockProduct>[] => [
+                  { name: '編輯', onClick: (row) => handleEdit(row) },
+                  { name: '刪除', variant: 'destructive-text-link', onClick: (row) => handleDelete(row) },
+                ],
+              }}
+            />
+            <Pagination
+              total={items.length}
+              current={page}
+              onChange={setPage}
+              pageSize={pageSize}
+            />
+          </div>
+        </Section>
+      </div>
 
       <ProductFormModal
         open={modalOpen}
@@ -437,7 +467,7 @@ Claude:
   - 商品管理 (列表頁) → /products [新增/編輯/刪除/匯出]
   - 倉庫管理 (列表頁) → /warehouses [新增/編輯]
   - 員工管理 (列表頁) → /employees [新增/編輯/檢視]
-  - 員工詳情 (詳情頁) → /employees/[id] [檢視] (2 tabs)
+  - 員工詳情 (詳情頁) → /employees/detail?id=… [檢視] (2 tabs)
   - 儀表板 (總覽頁) → / [檢視]
 
 📁 導航結構:

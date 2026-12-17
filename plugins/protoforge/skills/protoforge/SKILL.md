@@ -14,7 +14,7 @@ ProtoForge transforms RFP / project specification documents into fully functiona
 - **`@mezzanine-ui/react`** primitives composed directly (`Navigation`, `Layout`, `Table`, `Tab`, `PageHeader`, `FormField`, `Input`, `Select`, `DatePicker`, `Modal`, …)
 - **`react-hook-form` + `yup`** forms using the manual `register()` binding pattern (see `plugin:project-rule:scaffolding-nextjs-page` → `FORM_MODAL_TEMPLATE.md`)
 - **@faker-js/faker (zh_TW)** for realistic mock data
-- **useState-based CRUD** for full interactivity without a backend
+- **Shared in-memory CRUD store** (module-level, `useSyncExternalStore`) so list, detail and create pages see the same data, without a backend
 
 Component APIs are not repeated here — defer to `plugin:mezzanine-ui:using-mezzanine-ui-react` for all primitives.
 
@@ -52,5 +52,5 @@ Use the `/proto` command for interactive guided flow, or directly:
 - **No raw HTML form/table elements** (`<input>`, `<button>`, `<table>`, `<select>`, `<textarea>`) and no third-party UI libs
 - **Form binding** — `<form>` + `FormField` + Mezzanine primitives with manual `register()` (or `useController` for Select / DatePicker / Upload / AutoComplete); schema validation with `yup`
 - **Calendar provider** — root layout wraps `<CalendarConfigProvider methods={CalendarMethodsMoment}>` whenever date/time pickers are reachable
-- **Mock data only** — no fetch/axios/Apollo, use faker.js + useState hooks
+- **Mock data only** — no fetch/axios/Apollo, use faker.js + module-level store hooks (`useSyncExternalStore`, see `references/MOCK_DATA.md`)
 - **Static export** — `next.config.js` must use `output: 'export'`

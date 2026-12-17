@@ -17,7 +17,8 @@ Generated prototypes compose the admin shell directly inside `app/(admin)/layout
 'use client';
 
 import { useMemo, type ReactNode } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import {
   CalendarConfigProvider,
   Layout,
@@ -26,7 +27,7 @@ import {
   NavigationOption,
   NavigationOptionCategory,
 } from '@mezzanine-ui/react';
-import { CalendarMethodsMoment } from '@mezzanine-ui/core/calendar';
+import CalendarMethodsMoment from '@mezzanine-ui/core/calendarMethodsMoment';
 import {
   BoxIcon,
   FolderIcon,
@@ -41,29 +42,25 @@ interface AdminLayoutProps {
 
 export default function AdminLayout({ children }: AdminLayoutProps): ReactNode {
   const pathname = usePathname();
-  const router = useRouter();
 
-  // Convert `/warehouses/123` → `['warehouses', '123']` for `activatedPath`
+  // Convert `/employees/detail` → `['employees', 'detail']` for `activatedPath`
   const activatedPath = useMemo<string[]>(
-    () => pathname.split('/').filter(Boolean),
+    () => (pathname === '/' ? ['dashboard'] : pathname.split('/').filter(Boolean)),
     [pathname],
   );
 
   return (
     <CalendarConfigProvider methods={CalendarMethodsMoment}>
-      <div style={{ display: 'flex', height: '100vh', width: '100%' }}>
+      <Layout>
         <Navigation
           activatedPath={activatedPath}
-          onOptionClick={(path) => {
-            if (!path) return;
-            router.push(`/${path.join('/')}`);
-          }}
+          optionsAnchorComponent={Link}
         >
           <NavigationHeader title="Warehouse Admin">
             {/* Replace with `<img src="/logo.svg" />` if branding exists */}
           </NavigationHeader>
 
-          <NavigationOption id="" title="儀表板" icon={HomeIcon} href="/" />
+          <NavigationOption id="dashboard" title="儀表板" icon={HomeIcon} href="/" />
 
           <NavigationOptionCategory title="主資料">
             <NavigationOption id="products" title="商品管理" icon={BoxIcon} href="/products" />
@@ -73,10 +70,8 @@ export default function AdminLayout({ children }: AdminLayoutProps): ReactNode {
           <NavigationOption id="employees" title="員工管理" icon={UserIcon} href="/employees" />
         </Navigation>
 
-        <Layout>
-          <Layout.Main>{children}</Layout.Main>
-        </Layout>
-      </div>
+        <Layout.Main>{children}</Layout.Main>
+      </Layout>
     </CalendarConfigProvider>
   );
 }
@@ -85,8 +80,9 @@ export default function AdminLayout({ children }: AdminLayoutProps): ReactNode {
 ### Generation rules
 
 - Build `NavigationOption` / `NavigationOptionCategory` from `projectSpec.navigation`; icons are looked up from `@mezzanine-ui/icons` using the `icon` string on each nav entry.
-- `id` is the last path segment; `href` is the full absolute path. Using `href` alongside `onOptionClick` lets Mezzanine render the proper anchor element while still triggering the router push.
-- If the root dashboard lives at `/`, pass `id=""` plus `href="/"` so it matches `activatedPath === []`.
+- `id` is the last path segment; `href` is the full absolute path. Pass `optionsAnchorComponent={Link}` (`next/link`) so every option renders as a client-side-navigating anchor.
+- **Never** pass `onOptionClick` that calls `router.push`: `Navigation` fires `onOptionClick` on mount for the option matching `activatedPath` (it follows the option's `href`), which redirects the home page to a non-existent URL and bounces a refreshed detail page back to its list.
+- If the root dashboard lives at `/`, give it `id="dashboard"` plus `href="/"`, and map `/` to `activatedPath = ['dashboard']`.
 - `NavigationOptionCategory` accepts only `title` + children; never attach icons to it.
 
 ---
@@ -119,12 +115,12 @@ export default function RootLayout({ children }: RootLayoutProps): ReactNode {
 @use '~@mezzanine-ui/core' as mzn-core;
 
 :root {
-  @include mzn-system.palette-variables(light);
+  @include mzn-system.colors(light);
   @include mzn-system.common-variables(default);
 }
 
 [data-theme='dark'] {
-  @include mzn-system.palette-variables(dark);
+  @include mzn-system.colors(dark);
 }
 
 @include mzn-core.styles();
@@ -145,7 +141,7 @@ body {
 
 ## Page Header Pattern
 
-Every page inside `(admin)/` should render a page header at the top of its content. Use the `PageHeader` + `ContentHeader` pair:
+Every page inside `(admin)/` should render a page header at the top of its content. `Layout.Main` adds no padding, so each page uses the skeleton in `PAGE_PATTERNS.md` → Page Skeleton (`PageHeader` and `Section` share one `.content` container). Use the `PageHeader` + `ContentHeader` pair:
 
 ```tsx
 import { PageHeader, Button } from '@mezzanine-ui/react';
@@ -168,7 +164,7 @@ import ContentHeader from '@mezzanine-ui/react/ContentHeader';
 
 - [ ] `'use client'` directive at top of `layout.tsx`
 - [ ] `CalendarConfigProvider` wraps everything (even if no pickers appear in the layout — child pages likely use them)
-- [ ] `Navigation` receives `activatedPath` derived from `usePathname()`
-- [ ] Flex container gives `Navigation` its docked position and leaves remaining space for `Layout.Main`
+- [ ] `Navigation` receives `activatedPath` derived from `usePathname()` (`/` → `['dashboard']`) and `optionsAnchorComponent={Link}`; no `onOptionClick` + `router.push`
+- [ ] `Navigation` and `Layout.Main` are direct children of `Layout`, with no wrapper `div`: an outer flex / `100vh` container stops `Layout` from filling the viewport and clips long pages
 - [ ] Icons come from `@mezzanine-ui/icons`; categories never receive icons
 - [ ] No imports from deprecated Mezzanine-UI companion packages (the enforce hook will block them)
