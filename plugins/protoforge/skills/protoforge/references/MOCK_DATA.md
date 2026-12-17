@@ -116,10 +116,10 @@ export function useMock{Entity}(): {
 
 ## Type Definition Pattern
 
-Each entity generates a TypeScript type in `src/types/index.ts`:
+Each entity generates a TypeScript type in `src/types/index.ts`. Declare it with `type`, **not** `interface`: `Table` and `downloadCSV` constrain their row type to `Record<string, unknown>`, and an `interface` has no implicit index signature, so it fails type checking.
 
 ```typescript
-export interface Mock{Entity} {
+export type Mock{Entity} = {
   readonly id: string;
   readonly name: string;
   readonly category: string;
@@ -127,7 +127,7 @@ export interface Mock{Entity} {
   readonly isActive: boolean;
   readonly createdAt: string;
   // ... all fields from EntitySpec
-}
+};
 ```
 
 ## Contextual Faker Selection

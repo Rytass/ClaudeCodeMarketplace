@@ -141,9 +141,10 @@ See `references/LAYOUT_TEMPLATE.md` for the concrete template.
 
 ### Step 3: Generate Type Definitions
 
-Generate `src/types/index.ts` with TypeScript interfaces for every entity in `projectSpec.entities`.
+Generate `src/types/index.ts` with a TypeScript object type for every entity in `projectSpec.entities`.
 
-Each interface:
+Each type:
+- Declared as `export type Mock{EntityName} = { … };` — **never `interface`** (an interface has no implicit index signature, so it fails the `Record<string, unknown>` constraint of `Table` and `downloadCSV`)
 - Name: `Mock{EntityName}`
 - All fields with appropriate TypeScript types
 - `readonly` modifier on all fields
