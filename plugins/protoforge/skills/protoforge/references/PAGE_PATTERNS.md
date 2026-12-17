@@ -91,7 +91,7 @@ app/(admin)/{route}/
 ```tsx
 'use client';
 
-import { useCallback, useMemo, useState, type Key } from 'react';
+import { useCallback, useMemo, useState, type Key, type ReactNode } from 'react';
 import {
   Button,
   PageHeader,
@@ -363,19 +363,38 @@ When `PageSpec.orderable` is `true`, enable `<Table>`'s native `draggable` (the 
 
 **Use for**: Single entity detail view with optional tabs.
 
+Prototypes use `output: 'export'`, so every dynamic `[id]` route must export `generateStaticParams()`, and that export is only allowed in a **server component**. Split the route into a server `page.tsx` (exports `generateStaticParams`, renders the view) and a `'use client'` view. The IDs come from the plain data module `src/mocks/{entity}.ts` (no `'use client'`; see `MOCK_DATA.md`): a constant imported from a `'use client'` file is only a client reference on the server and cannot be read.
+
 ### File Structure
 
 ```
 app/(admin)/{route}/[id]/
-└── page.tsx
+├── page.tsx                          # Server component (no 'use client')
+└── {Entity}DetailView.tsx            # 'use client' view
 ```
 
-### Template
+### page.tsx Template (server component — no `'use client'`)
+
+```tsx
+import type { ReactNode } from 'react';
+import { mock{Entity}Data } from '@/mocks/{entity}';
+import {Entity}DetailView from './{Entity}DetailView';
+
+export function generateStaticParams(): { id: string }[] {
+  return mock{Entity}Data.map(({ id }) => ({ id }));
+}
+
+export default function {Entity}DetailPage(): ReactNode {
+  return <{Entity}DetailView />;
+}
+```
+
+### {Entity}DetailView.tsx Template
 
 ```tsx
 'use client';
 
-import { useMemo, useState, type Key } from 'react';
+import { useMemo, useState, type Key, type ReactNode } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import {
   PageHeader,
@@ -391,7 +410,7 @@ import { useMock{Entity} } from '@/hooks/useMock{Entity}';
 import { useMock{RelatedEntity} } from '@/hooks/useMock{RelatedEntity}';
 import { contentStyle, pageStyle } from '@/utils/pageLayout';
 
-export default function {Entity}DetailPage(): JSX.Element {
+export default function {Entity}DetailView(): ReactNode {
   const params = useParams();
   const router = useRouter();
   const { items } = useMock{Entity}();
@@ -776,7 +795,9 @@ import { downloadCSV } from '@/utils/downloadCSV';
 
 ### `'use client'` Directive
 
-Every page and component file **must** start with `'use client'` since every prototype uses `useState`, `useForm`, and other client hooks.
+Every page and component file under `app/` **must** start with `'use client'` since every prototype uses `useState`, `useForm`, and other client hooks.
+
+**Exception**: a dynamic-route `page.tsx` that exports `generateStaticParams()` (the `[id]` detail page) is a server component and must not have it; it renders a `'use client'` view component instead (see Detail Page). `src/mocks/*.ts` data modules are plain modules without it too.
 
 ### Mezzanine-UI Spacing
 
